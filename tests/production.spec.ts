@@ -1414,6 +1414,51 @@ test("production text, mobile layouts, navigation and published-only sitemap", a
   expect(await sitemap.text()).not.toContain("private-draft-ring");
 });
 
+test("home screen icons and web manifest use the RK logo", async ({ page }) => {
+  await page.goto("/");
+  const appleIconHrefs = await page
+    .locator('link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(appleIconHrefs.length).toBeGreaterThan(0);
+  for (const href of appleIconHrefs) {
+    const response = await anon.get(href || "");
+    expect(response.ok(), await response.text()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain("image/png");
+  }
+  await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute(
+    "content",
+    "yes",
+  );
+  await expect(
+    page.locator('meta[name="apple-mobile-web-app-title"]'),
+  ).toHaveAttribute("content", "RK Luxmnl");
+  const manifestHrefs = await page
+    .locator('link[rel="manifest"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(manifestHrefs).toHaveLength(1);
+  const manifestResponse = await anon.get(manifestHrefs[0] || "");
+  expect(manifestResponse.ok(), await manifestResponse.text()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+  expect(manifest.name).toBe("RK Luxmnl Diamond Jewelry");
+  expect(manifest.short_name).toBe("RK Luxmnl");
+  expect(manifest.start_url).toBe("/");
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.background_color).toBe("#fff9f2");
+  expect(manifest.theme_color).toBe("#fff9f2");
+  expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
+    expect.arrayContaining(["192x192", "512x512"]),
+  );
+  expect(
+    manifest.icons.map((icon: { purpose?: string }) => icon.purpose),
+  ).toContain("maskable");
+  for (const icon of manifest.icons as { src: string }[]) {
+    const response = await anon.get(icon.src);
+    expect(response.ok(), await response.text()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain("image/png");
+    expect((await response.body()).subarray(1, 4).toString()).toBe("PNG");
+  }
+});
+
 test("login attempts are rate limited in the database", async () => {
   for (let i = 0; i < 8; i++)
     expect(

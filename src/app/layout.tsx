@@ -39,6 +39,11 @@ export const metadata: Metadata = {
       "Natural diamonds, meaningful moments, and personal jewelry consultations.",
   },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  appleWebApp: {
+    capable: true,
+    title: "RK Luxmnl",
+    statusBarStyle: "default",
+  },
   ...(process.env.ENABLE_DEMO_CATALOG === "true"
     ? { robots: { index: false, follow: false } }
     : {}),
