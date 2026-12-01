@@ -1355,6 +1355,12 @@ test("production text, mobile layouts, navigation and published-only sitemap", a
     page.getByRole("heading", { name: /Timeless Sparkle\. Made to Be Yours/ }),
   ).toBeVisible();
   await expect(
+    page.getByRole("img", {
+      name: "Timeless Sparkle. Made to Be Yours.",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
     page.getByText("Custom-Made. Exclusively Yours", { exact: true }),
   ).toBeVisible();
   await expect(

@@ -98,11 +98,14 @@ export function Home() {
       <section className="hero">
         <div className="hero-glow" />
         <Reveal className="hero-copy">
-          <span className="eyebrow">NATURAL DIAMONDS & GEMS</span>
           <h1>
-            Timeless Sparkle.
-            <br />
-            <em>Made to Be Yours</em>
+            <Photo
+              src="/images/hero/hero-heading.webp"
+              alt="Timeless Sparkle. Made to Be Yours."
+              className="hero-heading"
+              priority
+              sizes="(max-width:560px) 280px, 460px"
+            />
           </h1>
           <div className="fine-line" />
           <p>
@@ -133,7 +136,6 @@ export function Home() {
       </section>
       <div className="trust-strip">
         {[
-          [Diamond, "Natural Diamonds & Gems"],
           [Sparkles, "Personal Jewelry Selection"],
           [PenTool, "Customization Available"],
           [MapPin, "Private Viewings in Metro Manila"],

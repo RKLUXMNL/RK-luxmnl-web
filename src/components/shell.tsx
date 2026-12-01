@@ -36,10 +36,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="announcement">
-        NATURAL BEAUTY. EXCEPTIONAL MOMENTS.{" "}
-        <span>Private viewings in Metro Manila</span>
-      </div>
       <header className="header">
         <Link href="/" className="brand" aria-label="RK Luxmnl home">
           {settings.logo ? (

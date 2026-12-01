@@ -305,6 +305,11 @@ small,
   letter-spacing: -1.4px;
   margin: 5px 0 20px;
 }
+.hero-heading {
+  display: block;
+  width: min(100%, 460px);
+  height: auto;
+}
 .hero-copy p {
   max-width: 400px;
   font-size: 12px;
@@ -367,7 +372,7 @@ small,
 }
 .trust-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   padding: 25px 6%;
   border-bottom: 1px solid var(--border);
   background:
