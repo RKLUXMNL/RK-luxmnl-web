@@ -305,6 +305,34 @@ small,
   letter-spacing: -1.4px;
   margin: 5px 0 20px;
 }
+.hero-sparkle {
+  display: inline-block;
+  color: var(--deep-gold);
+  background: linear-gradient(
+    110deg,
+    #7a5312 0%,
+    #c99934 18%,
+    #fff0c2 34%,
+    #f4c95e 50%,
+    #b87b1d 66%,
+    #fff0c2 82%,
+    #8d6220 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 24px rgba(232, 198, 139, 0.35);
+  animation: hero-sparkle-shine 4s linear infinite;
+}
+@keyframes hero-sparkle-shine {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 220% center;
+  }
+}
 .hero-copy p {
   max-width: 400px;
   font-size: 12px;

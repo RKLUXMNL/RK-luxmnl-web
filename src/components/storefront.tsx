@@ -99,7 +99,7 @@ export function Home() {
         <div className="hero-glow" />
         <Reveal className="hero-copy">
           <h1>
-            Sparkle
+            <span className="hero-sparkle">Sparkle</span>
             <br />
             <em>Made to Be Yours</em>
           </h1>
