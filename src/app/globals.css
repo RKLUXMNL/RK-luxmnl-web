@@ -305,11 +305,6 @@ small,
   letter-spacing: -1.4px;
   margin: 5px 0 20px;
 }
-.hero-heading {
-  display: block;
-  width: min(100%, 460px);
-  height: auto;
-}
 .hero-copy p {
   max-width: 400px;
   font-size: 12px;
@@ -1573,6 +1568,15 @@ td {
 .table-product img {
   height: 45px;
   width: 45px;
+  object-fit: cover;
+}
+.admin-asset-thumb {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  background: #faf7f2;
+  margin-bottom: 12px;
 }
 .category-manager {
   padding: 20px;
@@ -3277,24 +3281,55 @@ body:has(.print-sheet) footer {
 .print-button {
   margin: 18px 0;
 }
-.print-product {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 24px;
-  padding: 22px 0;
-  border-bottom: 1px solid #ddd;
+.print-table {
+  table-layout: fixed;
+  white-space: normal;
+  font-size: 12px;
+}
+.print-table th {
+  padding: 10px;
+  border-bottom: 2px solid #222;
+  background: #f4efe7;
+}
+.print-table td {
+  padding: 16px 10px;
+  border-top: 1px solid #ddd;
+  vertical-align: top;
+}
+.print-table tr {
   break-inside: avoid;
   page-break-inside: avoid;
 }
+.print-product-column {
+  width: 22%;
+}
+.print-description-column {
+  width: 27%;
+}
+.print-details-column {
+  width: 33%;
+}
+.print-price-column {
+  width: 18%;
+}
+.print-product-cell .eyebrow {
+  display: block;
+  margin-top: 10px;
+}
+.print-product-cell h2 {
+  font-size: 19px;
+  margin: 5px 0 10px;
+}
 .print-photo {
-  width: 220px;
-  height: 190px;
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: 150px;
   object-fit: contain;
   background: #faf7f2;
 }
-.print-copy h2 {
-  font-size: 23px;
-  margin: 5px 0 10px;
+.print-description {
+  line-height: 1.6;
 }
 .print-price {
   font-weight: 700;
@@ -3312,11 +3347,6 @@ body:has(.print-sheet) footer {
   border: 1px solid #8a632e;
   font-size: 10px;
   letter-spacing: 1px;
-}
-.print-copy > p {
-  margin: 12px 0;
-  font-size: 12px;
-  line-height: 1.6;
 }
 .print-group {
   margin-top: 14px;

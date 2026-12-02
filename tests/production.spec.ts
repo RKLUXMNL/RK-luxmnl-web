@@ -134,7 +134,17 @@ test.beforeAll(async () => {
     (await upload(admin, "product", await readFile("public/solitaire.jpg")))
       .assetId,
   ];
-  productId = (await post("products", product("Test Solitaire", 10000))).id;
+  productId = (
+    await post(
+      "products",
+      product("Test Solitaire", 10000, true, {
+        specifications: {
+          metal: "Test-approved metal",
+          inclusions: "Test-only inclusions",
+        },
+      }),
+    )
+  ).id;
   secondId = (await post("products", product("Test Trilogy", 50000))).id;
   await post("products", product("Test Inquiry Ring", null));
   await post(
@@ -326,11 +336,20 @@ test("admin printable selection shows full product details behind login", async 
       .status(),
   );
   await loginPage(page);
+  await page.goto(`/admin/print?ids=${productId}`);
+  await expect(page.locator(".print-details")).toContainText(
+    "Test-approved metal",
+  );
+  await expect(page.locator(".print-details")).not.toContainText("Inclusions");
+  await page.goto("/admin");
   await page.getByRole("button", { name: "Products", exact: true }).click();
   await page.getByLabel("Search admin products").fill("Live Sale Ring");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Edit Live Sale Ring", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Live Sale Ring", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Edit Test Solitaire", exact: true }),
@@ -347,6 +366,14 @@ test("admin printable selection shows full product details behind login", async 
   await expect(
     popup.getByText("Japan setting", { exact: true }),
   ).toBeVisible();
+  await expect(popup.locator(".print-table thead th")).toHaveText([
+    "Product",
+    "Description",
+    "Details",
+    "Price",
+  ]);
+  await page.getByRole("button", { name: "Media Library", exact: true }).click();
+  await expect(page.locator(".admin-asset-thumb").first()).toBeVisible();
 });
 
 test("published-only details, actual specifications, galleries, zoom, accordions and inline inquiry", async ({
@@ -611,6 +638,16 @@ test("persistent inquiries, idempotency, validation, social contact and admin st
   };
   const first = await anon.post("/api/requests/inquiry", { data });
   expect(first.status()).toBe(201);
+  const noContact = await anon.post("/api/requests/inquiry", {
+    data: {
+      ...data,
+      submissionKey: randomUUID(),
+      email: "",
+      mobile: "",
+      message: "Please contact me through social media.",
+    },
+  });
+  expect(noContact.status()).toBe(201);
   const short = await anon.post("/api/requests/inquiry", {
     data: {
       ...data,
@@ -1352,14 +1389,14 @@ test("production text, mobile layouts, navigation and published-only sitemap", a
   }
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Timeless Sparkle\. Made to Be Yours/ }),
+    page.getByRole("heading", { name: /Sparkle\s+Made to Be Yours/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("img", {
       name: "Timeless Sparkle. Made to Be Yours.",
       exact: true,
     }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page.getByText("Custom-Made. Exclusively Yours", { exact: true }),
   ).toBeVisible();

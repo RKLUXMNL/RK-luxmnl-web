@@ -88,8 +88,10 @@ export function Heading({
 }
 export function ContactFields({
   defaults = {},
+  optional = false,
 }: {
   defaults?: Record<string, string>;
+  optional?: boolean;
 }) {
   return (
     <>
@@ -111,7 +113,7 @@ export function ContactFields({
           <input
             name="email"
             type="email"
-            required
+            required={!optional}
             defaultValue={defaults.email}
             autoComplete="email"
           />
@@ -121,7 +123,7 @@ export function ContactFields({
           <input
             name="mobile"
             type="tel"
-            required
+            required={!optional}
             minLength={7}
             maxLength={30}
             defaultValue={defaults.mobile}
@@ -336,14 +338,18 @@ export function Inquiry({
                 const data = Object.fromEntries(
                   new FormData(e.currentTarget),
                 ) as Record<string, string>;
-                if (await submit({ ...data, productId: product?.id || null }))
+                if (await submit({ ...data, productId: product?.id || null })) {
+                  const contact = [data.email, data.mobile]
+                    .filter(Boolean)
+                    .join(" / ");
                   setMessage(
-                    `Hello RK Luxmnl! I'm ${data.name}. I'd like to inquire about ${product?.name || "your jewelry collection"}. ${data.message}\nContact: ${data.email} / ${data.mobile}`,
+                    `Hello RK Luxmnl! I'm ${data.name}. I'd like to inquire about ${product?.name || "your jewelry collection"}. ${data.message}${contact ? `\nContact: ${contact}` : ""}`,
                   );
+                }
               }}
             >
               <SpamField />
-              <ContactFields />
+              <ContactFields optional />
               <label>
                 Selected product
                 <input

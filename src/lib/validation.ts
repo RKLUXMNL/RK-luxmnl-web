@@ -131,25 +131,20 @@ export const storySchema = z
         message: `Use a valid ${value.platform} HTTPS URL`,
       });
   });
-export const contactSchema = z
-  .object({
-    name: short.min(2),
-    email: z.union([z.literal(""), z.email().max(200)]).default(""),
-    mobile: z
-      .string()
-      .trim()
-      .max(30)
-      .regex(/^[+\d\s().-]*$/)
-      .default(""),
-    message: long.default(""),
-    submissionKey: z.uuid(),
-    website: z.string().max(0).default(""),
-    turnstileToken: z.string().max(3000).optional(),
-  })
-  .refine(
-    (v) => Boolean(v.email) || v.mobile.replace(/\D/g, "").length >= 7,
-    "Provide an email address or valid contact number",
-  );
+export const contactSchema = z.object({
+  name: short.min(2),
+  email: z.union([z.literal(""), z.email().max(200)]).default(""),
+  mobile: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(/^[+\d\s().-]*$/)
+    .default(""),
+  message: long.default(""),
+  submissionKey: z.uuid(),
+  website: z.string().max(0).default(""),
+  turnstileToken: z.string().max(3000).optional(),
+});
 export const inquirySchema = contactSchema.and(
   z.object({
     message: long.min(1),

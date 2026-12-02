@@ -99,13 +99,9 @@ export function Home() {
         <div className="hero-glow" />
         <Reveal className="hero-copy">
           <h1>
-            <Photo
-              src="/images/hero/hero-heading.webp"
-              alt="Timeless Sparkle. Made to Be Yours."
-              className="hero-heading"
-              priority
-              sizes="(max-width:560px) 280px, 460px"
-            />
+            Sparkle
+            <br />
+            <em>Made to Be Yours</em>
           </h1>
           <div className="fine-line" />
           <p>

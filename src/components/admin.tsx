@@ -67,6 +67,14 @@ type AdminProduct = {
   certificateIssuer: string;
   media: { assetId: string; asset: Asset }[];
 };
+function productThumbnail(product: AdminProduct) {
+  const image = product.media.find(
+    (item) => item.asset.kind === "image" && item.asset.state === "ready",
+  );
+  return image ? (
+    <Photo src={`/api/media/${image.assetId}`} alt={product.name} />
+  ) : null;
+}
 type SessionRow = {
   id: string;
   title: string;
@@ -1297,8 +1305,13 @@ export function Admin() {
                             />
                           </td>
                           <td data-label="Product">
-                            {p.name}{" "}
-                            {p.isDemo && <span className="badge">Demo</span>}
+                            <div className="table-product">
+                              {productThumbnail(p)}
+                              <span>
+                                {p.name}{" "}
+                                {p.isDemo && <span className="badge">Demo</span>}
+                              </span>
+                            </div>
                           </td>
                           <td data-label="Price">
                             {p.price !== null &&
@@ -1814,6 +1827,13 @@ export function Admin() {
                 {data.assets.map((asset) => (
                   <div className="request-card" key={asset.id}>
                     <div className="request-body">
+                      {asset.kind === "image" && asset.state === "ready" && (
+                        <Photo
+                          src={`/api/media/${asset.id}`}
+                          alt={asset.filename}
+                          className="admin-asset-thumb"
+                        />
+                      )}
                       <strong>{asset.filename}</strong>
                       <p>
                         {asset.purpose} · {asset.provider} · {asset.state}

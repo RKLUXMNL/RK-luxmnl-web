@@ -52,52 +52,77 @@ export function PrintSheet({ products }: { products: Product[] }) {
         Print page
       </button>
       {products.length ? (
-        products.map((p) => (
-          <article className="print-product" key={p.id}>
-            <Photo
-              className="print-photo"
-              src={p.images[0]}
-              alt={p.name}
-              priority
-            />
-            <div className="print-copy">
-              <span className="eyebrow">{p.categories.join(" · ")}</span>
-              <h2>{p.name}</h2>
-              <div className="print-price">
-                {hasStrikePrice(p) && <s>{money(p.originalPrice)}</s>}{" "}
-                {money(p.price)}
-              </div>
-              {isSaleProduct(p) && <span className="print-badge">ON SALE</span>}
-              <p className="preserve-lines">{p.description}</p>
-              <DetailGroup
-                title="Specifications"
-                values={Object.entries(p.specifications).filter(([, value]) =>
-                  Boolean(value?.trim()),
-                )}
-              />
-              <DetailGroup
-                title="Policies"
-                values={Object.entries(p.policies).filter(([, value]) =>
-                  Boolean(value?.trim()),
-                )}
-              />
-              <DetailGroup
-                title="Authenticity and certificate"
-                values={
-                  [
-                    ["authenticityText", p.authenticityText],
-                    ["certificateType", p.certificateType],
-                    ["certificateNumber", p.certificateNumber],
-                    ["certificateIssuer", p.certificateIssuer],
-                  ].filter(([, value]) => Boolean(value?.trim())) as [
-                    string,
-                    string,
-                  ][]
-                }
-              />
-            </div>
-          </article>
-        ))
+        <table className="print-table">
+          <colgroup>
+            <col className="print-product-column" />
+            <col className="print-description-column" />
+            <col className="print-details-column" />
+            <col className="print-price-column" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Description</th>
+              <th>Details</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((p) => (
+              <tr className="print-product" key={p.id}>
+                <td className="print-product-cell">
+                  <Photo
+                    className="print-photo"
+                    src={p.images[0]}
+                    alt={p.name}
+                    priority
+                  />
+                  <span className="eyebrow">{p.categories.join(" · ")}</span>
+                  <h2>{p.name}</h2>
+                  {isSaleProduct(p) && (
+                    <span className="print-badge">ON SALE</span>
+                  )}
+                </td>
+                <td className="print-description preserve-lines">
+                  {p.description}
+                </td>
+                <td className="print-details">
+                  <DetailGroup
+                    title="Specifications"
+                    values={Object.entries(p.specifications).filter(
+                      ([key, value]) =>
+                        key !== "inclusions" && Boolean(value?.trim()),
+                    )}
+                  />
+                  <DetailGroup
+                    title="Policies"
+                    values={Object.entries(p.policies).filter(([, value]) =>
+                      Boolean(value?.trim()),
+                    )}
+                  />
+                  <DetailGroup
+                    title="Authenticity and certificate"
+                    values={
+                      [
+                        ["authenticityText", p.authenticityText],
+                        ["certificateType", p.certificateType],
+                        ["certificateNumber", p.certificateNumber],
+                        ["certificateIssuer", p.certificateIssuer],
+                      ].filter(([, value]) => Boolean(value?.trim())) as [
+                        string,
+                        string,
+                      ][]
+                    }
+                  />
+                </td>
+                <td className="print-price">
+                  {hasStrikePrice(p) && <s>{money(p.originalPrice)}</s>}{" "}
+                  {money(p.price)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ) : (
         <p>No products selected.</p>
       )}
