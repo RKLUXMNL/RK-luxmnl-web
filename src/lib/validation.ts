@@ -90,6 +90,7 @@ export const liveSchema = z.object({
   status: z.enum(["Scheduled", "Live Now", "Completed", "Cancelled"]),
   instagramUrl: instagramUrl.default(""),
   facebookUrl: facebookUrl.default(""),
+  facebookEmbedUrl: long.default(""),
   published: z.boolean(),
   replayId: id.nullable().default(null),
   thumbnailId: id.nullable().default(null),

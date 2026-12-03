@@ -3153,6 +3153,24 @@ legend {
 .stream-player p {
   padding: 20px;
 }
+.facebook-embed {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 20px;
+}
+.facebook-embed-player {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--champagne);
+}
+.facebook-embed-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 .live-preview {
   margin-top: 20px;
   border: 1px solid var(--border);

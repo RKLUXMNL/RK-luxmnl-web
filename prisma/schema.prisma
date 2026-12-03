@@ -234,9 +234,10 @@ model LiveSellingSession {
   startsAt     DateTime      @db.Timestamptz(3)
   description  String        @default("")
   status       String        @default("Scheduled")
-  instagramUrl String        @default("")
-  facebookUrl  String        @default("")
-  published    Boolean       @default(false)
+  instagramUrl     String        @default("")
+  facebookUrl      String        @default("")
+  facebookEmbedUrl String        @default("")
+  published        Boolean       @default(false)
   replayId     String?
   replay       MediaAsset?   @relation("SessionReplay", fields: [replayId], references: [id], onDelete: SetNull)
   thumbnailId  String?

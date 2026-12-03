@@ -9,6 +9,7 @@ import { Heading, Photo } from "./ui";
 import { ProductCard } from "./storefront";
 import { MediaPlayer } from "./video";
 import { Product } from "@/lib/data";
+import { facebookEmbedFromInput, isFacebookReplayUrl } from "@/lib/facebook";
 import type { LiveSession } from "@/lib/live-types";
 import { manilaDate, manilaLabel } from "@/lib/manila";
 export type PublicReel = {
@@ -148,10 +149,48 @@ function WatchLink({
     </a>
   );
 }
+function FacebookEmbedPlayer({
+  embed,
+  title,
+}: {
+  embed: NonNullable<LiveSession["facebookEmbed"]>;
+  title: string;
+}) {
+  const portrait = embed.height > embed.width;
+  return (
+    <div className="facebook-embed">
+      <div
+        className="facebook-embed-player"
+        style={{
+          aspectRatio: `${embed.width} / ${embed.height}`,
+          maxWidth: portrait ? 360 : 760,
+        }}
+      >
+        <iframe
+          src={embed.src}
+          title={`${title} on Facebook`}
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowFullScreen
+          loading="lazy"
+        />
+      </div>
+      <a
+        className="btn outline"
+        href={embed.href}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <FacebookIcon size={17} /> Watch on Facebook ↗
+      </a>
+    </div>
+  );
+}
 function SessionPanel({ session }: { session: LiveSession }) {
   const { settings } = useStore();
   const [timestamp, setTimestamp] = useState(0);
   const usesSessionLink = Boolean(session.instagramUrl || session.facebookUrl);
+  const facebookReplayEmbed =
+    session.facebookEmbed ?? facebookEmbedFromInput(session.facebookUrl);
   const instagramHref = usesSessionLink
     ? session.instagramUrl
     : settings.instagram;
@@ -201,22 +240,30 @@ function SessionPanel({ session }: { session: LiveSession }) {
         <p className="preserve-lines">{session.description}</p>
       )}
       {session.status === "Live Now" && (
-        <div className="button-row">
-          {instagramHref && (
-            <WatchLink
-              platform="Instagram"
-              href={instagramHref}
-              live={usesSessionLink}
+        <>
+          {facebookReplayEmbed && (
+            <FacebookEmbedPlayer
+              embed={facebookReplayEmbed}
+              title={session.title}
             />
           )}
-          {facebookHref && (
-            <WatchLink
-              platform="Facebook"
-              href={facebookHref}
-              live={usesSessionLink}
-            />
-          )}
-        </div>
+          <div className="button-row">
+            {instagramHref && (
+              <WatchLink
+                platform="Instagram"
+                href={instagramHref}
+                live={usesSessionLink}
+              />
+            )}
+            {facebookHref && (
+              <WatchLink
+                platform="Facebook"
+                href={facebookHref}
+                live={usesSessionLink}
+              />
+            )}
+          </div>
+        </>
       )}
       {session.status === "Scheduled" && (
         <p>
@@ -236,33 +283,49 @@ function SessionPanel({ session }: { session: LiveSession }) {
               provider={session.replay.provider}
               timestamp={timestamp}
             />
+          ) : facebookReplayEmbed ? (
+            <FacebookEmbedPlayer
+              embed={facebookReplayEmbed}
+              title={session.title}
+            />
+          ) : session.facebookUrl &&
+            isFacebookReplayUrl(session.facebookUrl) ? (
+            <a
+              className="btn"
+              href={session.facebookUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FacebookIcon size={17} /> Watch replay on Facebook ↗
+            </a>
           ) : (
             <p className="notice">Replay not available yet.</p>
           )}
-          {session.products.length > 0 && (
-            <>
-              <h3 className="live-products-heading">
-                Jewelry Featured During This Live
-              </h3>
-              <div className="product-grid">
-                {session.products.map(({ product, timestamp: featuredAt }) => (
-                  <div key={product.id}>
-                    <ProductCard product={product} />
-                    {session.replay && featuredAt !== null && (
-                      <button
-                        className="text-link"
-                        onClick={() => setTimestamp(featuredAt)}
-                      >
-                        Featured at {timeLabel(featuredAt)} →
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
         </>
       )}
+      {(session.status === "Live Now" || session.status === "Completed") &&
+        session.products.length > 0 && (
+          <>
+            <h3 className="live-products-heading">
+              Jewelry Featured During This Live
+            </h3>
+            <div className="product-grid">
+              {session.products.map(({ product, timestamp: featuredAt }) => (
+                <div key={product.id}>
+                  <ProductCard product={product} />
+                  {session.replay && featuredAt !== null && (
+                    <button
+                      className="text-link"
+                      onClick={() => setTimestamp(featuredAt)}
+                    >
+                      Featured at {timeLabel(featuredAt)} →
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
     </article>
   );
 }
@@ -361,20 +424,6 @@ export function LiveSelling({
           in our recorded sessions.
         </p>
       </section>
-      {liveProducts.length > 0 && (
-        <section className="section">
-          <Heading
-            eyebrow="AVAILABLE IN LIVE SELLING"
-            title="Live products"
-            text="Explore jewelry selected for our live selling sessions."
-          />
-          <div className="product-grid">
-            {liveProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
       <section className="section live-layout">
         <aside>
           <h2>Live Selling Calendar</h2>
@@ -490,6 +539,20 @@ export function LiveSelling({
           </div>
         </div>
       </section>
+      {liveProducts.length > 0 && (
+        <section className="section">
+          <Heading
+            eyebrow="AVAILABLE IN LIVE SELLING"
+            title="Live products"
+            text="Explore live products not yet assigned to a live date."
+          />
+          <div className="product-grid">
+            {liveProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

@@ -21,6 +21,7 @@ let admin: APIRequestContext,
   categoryId: string,
   productId: string,
   secondId: string,
+  liveProductId: string,
   draftId: string,
   storyId: string,
   draftStoryId: string,
@@ -148,18 +149,20 @@ test.beforeAll(async () => {
   ).id;
   secondId = (await post("products", product("Test Trilogy", 50000))).id;
   await post("products", product("Test Inquiry Ring", null));
-  await post(
-    "products",
-    product("Live Sale Ring", 48000, true, {
-      placement: "LIVE",
-      originalPrice: 50000,
-      categoryIds: [saleCategory.id],
-      specifications: {
-        metal: "Japan setting",
-        weight: "18k gold 14g",
-      },
-    }),
-  );
+  liveProductId = (
+    await post(
+      "products",
+      product("Live Sale Ring", 48000, true, {
+        placement: "LIVE",
+        originalPrice: 50000,
+        categoryIds: [saleCategory.id],
+        specifications: {
+          metal: "Japan setting",
+          weight: "18k gold 14g",
+        },
+      }),
+    )
+  ).id;
   draftId = (await post("products", product("Private Draft Ring", 123, false)))
     .id;
   storyId = (
@@ -621,9 +624,19 @@ test("showroom search covers live products, details, prices, sale and live badge
   await expect(page.getByText("ON SALE", { exact: true })).toBeVisible();
   await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
   await page.goto("/live-selling");
-  await expect(
-    page.getByRole("heading", { name: "Live products", exact: true }),
-  ).toBeVisible();
+  const calendarHeading = page.getByRole("heading", {
+    name: "Live Selling Calendar",
+    exact: true,
+  });
+  const productsHeading = page.getByRole("heading", {
+    name: "Live products",
+    exact: true,
+  });
+  await expect(calendarHeading).toBeVisible();
+  await expect(productsHeading).toBeVisible();
+  expect((await calendarHeading.boundingBox())!.y).toBeLessThan(
+    (await productsHeading.boundingBox())!.y,
+  );
   await expect(page.locator(".product-card")).toHaveCount(1);
 });
 
@@ -915,6 +928,7 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
   page,
 }) => {
   const startsAt = new Date().toISOString();
+  const embedCode = `<iframe src="https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Frkluxmnl%2Fvideos%2F1835722357633324%2F&show_text=false&width=267&t=0" width="267" height="476" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen="true"></iframe>`;
   const live = await post("sessions", {
     title: "Test Live Session",
     startsAt,
@@ -971,12 +985,54 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
   await expect(
     page.getByRole("link", { name: "Watch Live on Instagram" }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Jewelry Featured During This Live" }),
+  ).toBeVisible();
+  await expect(page.locator(".live-session .product-card")).toHaveCount(1);
   await post("sessions", { ...facebookLive, status: "Completed" });
   await page.reload();
   await expect(page.getByText("Replay not available yet.")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Jewelry Featured During This Live" }),
   ).toBeVisible();
+  await expect(page.locator(".live-session .product-card")).toHaveCount(1);
+  await post("sessions", {
+    ...facebookLive,
+    status: "Completed",
+    facebookEmbedUrl: embedCode,
+  });
+  await page.reload();
+  const embedFrame = page.locator(".facebook-embed iframe");
+  await expect(embedFrame).toBeVisible();
+  const embedSrc = await embedFrame.getAttribute("src");
+  expect(embedSrc).toContain("plugins/video.php");
+  expect(embedSrc).toContain("1835722357633324");
+  await expect(
+    page.getByRole("link", { name: "Watch on Facebook" }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.facebook.com/rkluxmnl/videos/1835722357633324/",
+  );
+  const savedEmbed = await database.liveSellingSession.findUnique({
+    where: { id: live.id },
+    select: { facebookEmbedUrl: true },
+  });
+  expect(savedEmbed?.facebookEmbedUrl).toContain("plugins/video.php");
+  expect(savedEmbed?.facebookEmbedUrl).not.toContain("<iframe");
+  await post("sessions", {
+    ...facebookLive,
+    status: "Completed",
+    facebookUrl: "https://www.facebook.com/share/v/1ACJKaSLpL/",
+    facebookEmbedUrl: "",
+  });
+  await page.reload();
+  await expect(page.locator(".facebook-embed iframe")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Watch replay on Facebook" }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.facebook.com/share/v/1ACJKaSLpL/",
+  );
   await expect(page.locator(".live-session .product-card")).toHaveCount(1);
   await page
     .locator(".live-session")
@@ -1017,6 +1073,14 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
     },
   });
   expect(invalidPlatform.status()).toBe(400);
+  const invalidEmbed = await admin.post("/api/admin/sessions", {
+    data: {
+      ...facebookLive,
+      facebookEmbedUrl:
+        '<iframe src="https://example.com/plugins/video.php"></iframe>',
+    },
+  });
+  expect(invalidEmbed.status()).toBe(400);
   const pastStartsAt = new Date(Date.now() - 5 * 86400000).toISOString();
   await post("sessions", {
     title: "Past Test Live Session",
@@ -1027,9 +1091,15 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
     facebookUrl: "",
     published: true,
     replayId: null,
-    products: [{ productId, timestamp: null }],
+    products: [
+      { productId, timestamp: null },
+      { productId: liveProductId, timestamp: null },
+    ],
   });
   await page.goto("/live-selling");
+  await expect(
+    page.getByRole("heading", { name: "Live products", exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Past Events", exact: true }),
   ).toBeVisible();
@@ -1041,7 +1111,7 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
   await expect(page).toHaveURL(
     new RegExp(`/live-selling/${manilaDate(pastStartsAt)}$`),
   );
-  await expect(page.locator(".live-event-album .product-card")).toHaveCount(1);
+  await expect(page.locator(".live-event-album .product-card")).toHaveCount(2);
 });
 
 test("admin searches all products and creates a new product while associating a live session", async ({
@@ -1103,6 +1173,46 @@ test("admin searches all products and creates a new product while associating a 
     where: { name: "Live Added Ring" },
   });
   expect(createdProduct?.published).toBe(false);
+});
+
+test("admin filters to live products and bulk-selects them for a session", async ({
+  page,
+}) => {
+  await loginPage(page);
+  await page.getByRole("button", { name: "Live Selling", exact: true }).click();
+  await page.getByRole("button", { name: "Add session", exact: true }).click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Bulk Live Association");
+  await page
+    .getByLabel("Date and time (Asia/Manila)", { exact: true })
+    .fill("2028-01-10T19:00");
+  await page.getByRole("button", { name: "Live products only" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Live Sale Ring" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Test Solitaire" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: /Select all live products/ }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Live Sale Ring" }),
+  ).toBeChecked();
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/sessions") &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Save content", exact: true }).click(),
+  ]);
+  const saved = await database.liveSellingSession.findFirst({
+    where: { title: "Bulk Live Association" },
+    include: { products: { include: { product: true } } },
+  });
+  expect(saved?.products.map((item) => item.product.name).sort()).toEqual([
+    "Live Sale Ring",
+  ]);
 });
 
 test("live session preview media is private until publication and shown on its calendar date", async ({

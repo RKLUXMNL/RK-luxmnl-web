@@ -11,12 +11,19 @@ export const metadata = {
 };
 export default async function Page() {
   const sessions = await publishedLiveSessions();
+  const associatedProductIds = new Set(
+    sessions.flatMap((session) =>
+      session.products.map((item) => item.product.id),
+    ),
+  );
   const liveProducts = (
     await db.product.findMany({
       where: { ...publicProductWhere(), placement: "LIVE" },
       include: productInclude,
       orderBy: { createdAt: "desc" },
     })
-  ).map(productDto);
+  )
+    .map(productDto)
+    .filter((product) => !associatedProductIds.has(product.id));
   return <LiveSelling sessions={sessions} liveProducts={liveProducts} />;
 }

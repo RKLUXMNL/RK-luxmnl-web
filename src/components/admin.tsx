@@ -92,6 +92,7 @@ type SessionRow = {
   status: string;
   instagramUrl: string;
   facebookUrl: string;
+  facebookEmbedUrl: string;
   published: boolean;
   replayId: string | null;
   thumbnailId: string | null;
@@ -623,13 +624,24 @@ function ContentEditor({
     ),
     [busy, setBusy] = useState(false),
     [productSearch, setProductSearch] = useState(""),
+    [liveOnly, setLiveOnly] = useState(false),
     [newProductOpen, setNewProductOpen] = useState(false);
   const isLive = kind === "sessions";
   const facebookValue =
     value && "facebookUrl" in value ? value.facebookUrl : "";
+  const facebookEmbedValue =
+    value && "facebookEmbedUrl" in value ? value.facebookEmbedUrl : "";
+  const liveProductIds = data.productOptions
+    .filter(
+      (product) =>
+        product.placement === "LIVE" && product.published && !product.archived,
+    )
+    .map((product) => product.id);
   const search = productSearch.trim().toLowerCase();
   const visibleProducts = data.productOptions
     .filter((product) => {
+      if (liveOnly && product.placement !== "LIVE" && !selected.includes(product.id))
+        return false;
       if (!search || selected.includes(product.id)) return true;
       return [product.name, product.slug, product.availability, product.placement]
         .join(" ")
@@ -680,7 +692,12 @@ function ContentEditor({
             description: fields.description,
             instagramUrl: fields.instagramUrl,
             published: fields.published === "on",
-            ...(isLive ? { facebookUrl: fields.facebookUrl } : {}),
+            ...(isLive
+              ? {
+                  facebookUrl: fields.facebookUrl,
+                  facebookEmbedUrl: fields.facebookEmbedUrl,
+                }
+              : {}),
           };
           const payload = isLive
             ? {
@@ -763,15 +780,30 @@ function ContentEditor({
           />
         </label>
         {isLive && (
-          <label>
-            Facebook Live URL
-            <input
-              name="facebookUrl"
-              type="url"
-              defaultValue={facebookValue}
-              placeholder="https://www.facebook.com/…"
-            />
-          </label>
+          <>
+            <label>
+              Facebook Live URL
+              <input
+                name="facebookUrl"
+                type="url"
+                defaultValue={facebookValue}
+                placeholder="https://www.facebook.com/…"
+              />
+            </label>
+            <label>
+              Facebook embed code
+              <textarea
+                name="facebookEmbedUrl"
+                defaultValue={facebookEmbedValue}
+                rows={4}
+                placeholder='<iframe src="https://www.facebook.com/plugins/video.php…"></iframe>'
+              />
+              <small>
+                Paste the copied Facebook video embed code or a direct Facebook
+                video URL. The player URL is extracted and validated when saved.
+              </small>
+            </label>
+          </>
         )}
         {isLive && (
           <>
@@ -900,10 +932,44 @@ function ContentEditor({
                 <Plus size={16} /> Add new product
               </button>
             )}
+            {isLive && (
+              <>
+                <button
+                  type="button"
+                  className="btn outline"
+                  aria-pressed={liveOnly}
+                  onClick={() => setLiveOnly((current) => !current)}
+                >
+                  {liveOnly ? "Show all products" : "Live products only"}
+                </button>
+                <button
+                  type="button"
+                  className="btn outline"
+                  disabled={!liveProductIds.length}
+                  onClick={() =>
+                    setSelected((current) => [
+                      ...new Set([...current, ...liveProductIds]),
+                    ])
+                  }
+                >
+                  Select all live products ({liveProductIds.length})
+                </button>
+                {selected.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn outline"
+                    onClick={() => setSelected([])}
+                  >
+                    Clear selection
+                  </button>
+                )}
+              </>
+            )}
           </div>
           <p className="small" role="status">
             Showing {visibleProducts.length} of {data.productOptions.length}{" "}
-            products. Selected products stay visible while searching.
+            products. {selected.length} selected. Selected products stay visible
+            while searching.
           </p>
           <div
             className="product-picker"

@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { productDto, productInclude } from "./catalog";
 import { db } from "./db";
+import { facebookEmbedFromInput } from "./facebook";
 import type { LiveSession } from "./live-types";
 import { isManilaDate } from "./manila";
 import { publicProductWhere } from "./public-products";
@@ -26,6 +27,9 @@ function liveSessionDto(row: LiveSessionRow): LiveSession {
     status: row.status,
     instagramUrl: row.instagramUrl,
     facebookUrl: row.facebookUrl,
+    facebookEmbed: row.facebookEmbedUrl
+      ? facebookEmbedFromInput(row.facebookEmbedUrl)
+      : null,
     replay:
       row.replay?.state === "ready"
         ? { id: row.replay.id, provider: row.replay.provider }

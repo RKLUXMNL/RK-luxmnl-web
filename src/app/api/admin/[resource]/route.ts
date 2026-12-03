@@ -20,6 +20,7 @@ import { productInclude } from "@/lib/catalog";
 import { manilaDate } from "@/lib/manila";
 import { demoCatalogEnabled, publicProductWhere } from "@/lib/public-products";
 import { productSearchWhere } from "@/lib/product-search";
+import { facebookEmbedFromInput } from "@/lib/facebook";
 type Context = { params: Promise<{ resource: string }> };
 const adminSelect = {
   id: true,
@@ -345,6 +346,15 @@ export async function POST(req: Request, { params }: Context) {
     }
     if (resource === "sessions") {
       const { products, ...data } = liveSchema.parse(raw);
+      if (data.facebookEmbedUrl) {
+        const embed = facebookEmbedFromInput(data.facebookEmbedUrl);
+        if (!embed)
+          throw new HttpError(
+            400,
+            "Paste a valid Facebook video embed code or direct video URL.",
+          );
+        data.facebookEmbedUrl = embed.src;
+      }
       if (new Set(products.map((p) => p.productId)).size !== products.length)
         throw new HttpError(
           400,
