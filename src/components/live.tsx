@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import { Camera } from "lucide-react";
+import { ArrowRight, Camera } from "lucide-react";
 import { DateCalendar } from "./pages";
 import { FacebookIcon } from "./facebook-icon";
 import { useStore } from "./store";
@@ -8,20 +9,8 @@ import { Heading, Photo } from "./ui";
 import { ProductCard } from "./storefront";
 import { MediaPlayer } from "./video";
 import { Product } from "@/lib/data";
+import type { LiveSession } from "@/lib/live-types";
 import { manilaDate, manilaLabel } from "@/lib/manila";
-export type LiveSession = {
-  id: string;
-  title: string;
-  description: string;
-  startsAt: string;
-  status: string;
-  instagramUrl: string;
-  facebookUrl: string;
-  replay: { id: string; provider: string } | null;
-  thumbnail: { id: string } | null;
-  trailer: { id: string; provider: string } | null;
-  products: { product: Product; timestamp: number | null }[];
-};
 export type PublicReel = {
   id: string;
   title: string;
@@ -37,6 +26,102 @@ function timeLabel(seconds: number) {
     .padStart(2, "0")}:${Math.floor((seconds % 3600) / 60)
     .toString()
     .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+}
+function eventDateLabel(date: string) {
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: "Asia/Manila",
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(`${date}T12:00:00+08:00`));
+}
+function eventTimeLabel(value: string) {
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: "Asia/Manila",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+type LiveEvent = {
+  date: string;
+  sessions: LiveSession[];
+  products: Product[];
+};
+function sessionProducts(sessions: LiveSession[]) {
+  const products = new Map<string, Product>();
+  for (const session of sessions)
+    for (const item of session.products) products.set(item.product.id, item.product);
+  return [...products.values()];
+}
+function groupEvents(sessions: LiveSession[]): LiveEvent[] {
+  const grouped = new Map<string, LiveSession[]>();
+  for (const session of sessions) {
+    const date = manilaDate(session.startsAt);
+    grouped.set(date, [...(grouped.get(date) || []), session]);
+  }
+  return [...grouped.entries()].map(([date, dateSessions]) => ({
+    date,
+    sessions: dateSessions,
+    products: sessionProducts(dateSessions),
+  }));
+}
+function eventStatus(sessions: LiveSession[]) {
+  for (const status of ["Live Now", "Scheduled", "Completed", "Cancelled"])
+    if (sessions.some((session) => session.status === status)) return status;
+  return sessions[0]?.status || "Scheduled";
+}
+function LiveEventCard({ event }: { event: LiveEvent }) {
+  const preview = event.sessions.find((session) => session.thumbnail)?.thumbnail;
+  return (
+    <article className="live-event-card">
+      {preview && (
+        <Link
+          className="live-event-image"
+          href={`/live-selling/${event.date}`}
+          aria-label={`View ${eventDateLabel(event.date)} live event`}
+        >
+          <Photo
+            src={`/api/media/${preview.id}?w=720`}
+            alt={`${eventDateLabel(event.date)} live selling preview`}
+            sizes="(max-width:800px) 100vw, 38vw"
+          />
+        </Link>
+      )}
+      <div className="live-event-copy">
+        <span className="eyebrow">{eventStatus(event.sessions)}</span>
+        <h3>
+          <time dateTime={event.date}>{eventDateLabel(event.date)}</time>
+        </h3>
+        <div className="live-event-schedule">
+          {event.sessions.map((session) => (
+            <div key={session.id}>
+              <strong>{eventTimeLabel(session.startsAt)}</strong>
+              <span>{session.title}</span>
+              <small>{session.status}</small>
+            </div>
+          ))}
+        </div>
+        {event.products.length > 0 && (
+          <p className="small">
+            {event.products.length} featured{" "}
+            {event.products.length === 1 ? "item" : "items"}
+          </p>
+        )}
+        <Link className="btn outline" href={`/live-selling/${event.date}`}>
+          View More Details <ArrowRight size={14} />
+        </Link>
+      </div>
+    </article>
+  );
+}
+function LiveEventGrid({ events }: { events: LiveEvent[] }) {
+  return (
+    <div className="live-event-grid">
+      {events.map((event) => (
+        <LiveEventCard key={event.date} event={event} />
+      ))}
+    </div>
+  );
 }
 function WatchLink({
   platform,
@@ -181,6 +266,57 @@ function SessionPanel({ session }: { session: LiveSession }) {
     </article>
   );
 }
+export function LiveEventDetails({
+  date,
+  sessions,
+}: {
+  date: string;
+  sessions: LiveSession[];
+}) {
+  const products = sessionProducts(sessions);
+  return (
+    <>
+      <section className="page-banner live-event-banner">
+        <Link className="text-link" href="/live-selling">
+          ← Back to live calendar
+        </Link>
+        <span className="eyebrow">LIVE SELLING EVENT</span>
+        <h1>{eventDateLabel(date)}</h1>
+        <p>
+          {sessions.length === 1
+            ? "Explore the session details and every jewelry piece featured in this live event."
+            : `Explore ${sessions.length} sessions and every jewelry piece featured on this date.`}
+        </p>
+      </section>
+      <section className="section">
+        <div className="live-event-session-list">
+          {sessions.map((session) => (
+            <SessionPanel key={session.id} session={session} />
+          ))}
+        </div>
+      </section>
+      <section className="section live-event-album">
+        <Heading
+          eyebrow="LIVE EVENT ALBUM"
+          title="Live items from this event"
+          text="Browse the jewelry featured during this live selling date."
+        />
+        {products.length > 0 ? (
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <h3>No featured items have been listed yet.</h3>
+            <p>Check back after the session or contact us for availability.</p>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
 export function LiveSelling({
   sessions,
   liveProducts,
@@ -195,8 +331,21 @@ export function LiveSelling({
       .filter((s) => manilaDate(s.startsAt) >= manilaDate())
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ||
     sessions[0];
-  const [date, setDate] = useState(
-    initial ? manilaDate(initial.startsAt) : manilaDate(),
+  const [selectedDate, setSelectedDate] = useState("");
+  const events = groupEvents(sessions);
+  const today = manilaDate();
+  const upcoming = events
+    .filter((event) => event.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const past = events
+    .filter((event) => event.date < today)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const calendarDate = selectedDate || (initial ? manilaDate(initial.startsAt) : today);
+  const selectedEvents = selectedDate
+    ? events.filter((event) => event.date === selectedDate)
+    : null;
+  const activeSessions = sessions.filter(
+    (session) => manilaDate(session.startsAt) === calendarDate,
   );
   return (
     <>
@@ -230,16 +379,28 @@ export function LiveSelling({
         <aside>
           <h2>Live Selling Calendar</h2>
           <DateCalendar
-            value={date}
-            onChange={setDate}
+            value={calendarDate}
+            onChange={setSelectedDate}
             marked={Object.fromEntries(
-              sessions.map((s) => [manilaDate(s.startsAt), s.status]),
+              events.map((event) => [
+                event.date,
+                eventStatus(event.sessions),
+              ]),
             )}
           />
           <p className="small">
-            Marked dates have published sessions. Select a date to view its
-            details.
+            Marked dates have published sessions. Select a date to filter the
+            event list.
           </p>
+          {selectedDate && (
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setSelectedDate("")}
+            >
+              Show all events
+            </button>
+          )}
           {settings.instagram && (
             <a
               className="text-link"
@@ -252,20 +413,81 @@ export function LiveSelling({
           )}
         </aside>
         <div>
-          {sessions
-            .filter((s) => manilaDate(s.startsAt) === date)
-            .map((session) => (
+          <div className="live-event-listing">
+            {selectedEvents ? (
+              <section className="live-event-group">
+                <div className="live-event-heading">
+                  <div>
+                    <span className="eyebrow">EVENT LISTING</span>
+                    <h2>{eventDateLabel(selectedDate!)}</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => setSelectedDate("")}
+                  >
+                    Show all events
+                  </button>
+                </div>
+                {selectedEvents.length > 0 ? (
+                  <LiveEventGrid events={selectedEvents} />
+                ) : (
+                  <div className="empty">
+                    <h3>No events listed for this date.</h3>
+                    <p>
+                      Choose a marked date or visit our Instagram or Facebook
+                      profile for updates.
+                    </p>
+                  </div>
+                )}
+              </section>
+            ) : (
+              <>
+                {upcoming.length > 0 && (
+                  <section className="live-event-group">
+                    <div className="live-event-heading">
+                      <div>
+                        <span className="eyebrow">EVENT LISTING</span>
+                        <h2>Upcoming Events</h2>
+                      </div>
+                    </div>
+                    <LiveEventGrid events={upcoming} />
+                  </section>
+                )}
+                {past.length > 0 && (
+                  <section className="live-event-group">
+                    <div className="live-event-heading">
+                      <div>
+                        <span className="eyebrow">EVENT ARCHIVE</span>
+                        <h2>Past Events</h2>
+                      </div>
+                    </div>
+                    <LiveEventGrid events={past} />
+                  </section>
+                )}
+                {!events.length && (
+                  <div className="empty">
+                    <h3>No live selling events listed yet.</h3>
+                    <p>
+                      Visit our Instagram or Facebook profile for upcoming
+                      sessions.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <div className="live-event-session-list">
+            {activeSessions.map((session) => (
               <SessionPanel key={session.id} session={session} />
             ))}
-          {!sessions.some((s) => manilaDate(s.startsAt) === date) && (
-            <div className="empty">
-              <h3>No sessions listed for this date.</h3>
-              <p>
-                Choose a marked date or visit our Instagram or Facebook profile
-                for updates.
-              </p>
-            </div>
-          )}
+            {!activeSessions.length && !selectedDate && (
+              <div className="empty">
+                <h3>No session details for this date.</h3>
+                <p>Choose a marked date to view its session details.</p>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>

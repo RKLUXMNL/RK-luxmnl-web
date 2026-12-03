@@ -10,6 +10,7 @@ import {
   money,
   isSaleProduct,
   hasStrikePrice,
+  priceDisclaimer,
 } from "@/lib/data";
 import { useStore } from "./store";
 import { Inquiry } from "./ui";
@@ -184,6 +185,7 @@ export function ProductDetails({
           <div className="detail-price">
             {hasStrikePrice(p) && <s>{money(p.originalPrice)}</s>}
             {money(p.price)}
+            <small>{priceDisclaimer}</small>
           </div>
           {(p.status || isSaleProduct(p) || p.placement === "LIVE") && (
             <p className="availability">

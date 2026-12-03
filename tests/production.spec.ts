@@ -10,6 +10,7 @@ import { readFile } from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
 import { passwordHash } from "../src/lib/security";
 import { defaults } from "../src/lib/settings";
+import { priceDisclaimer } from "../src/lib/data";
 import { manilaDate, manilaLabel } from "../src/lib/manila";
 const database = new PrismaClient();
 const base = process.env.APP_URL || "http://localhost:3002";
@@ -607,12 +608,16 @@ test("showroom search covers live products, details, prices, sale and live badge
   await expect(page.locator(".live-card-tag")).toHaveText("LIVE");
   await expect(page.locator(".sale-card-tag")).toHaveText("ON SALE");
   await expect(page.locator(".product-price s")).toContainText("50,000.00");
+  await expect(page.locator(".product-price small").first()).toHaveText(
+    priceDisclaimer,
+  );
   await page.getByRole("searchbox").fill("48000");
   await expect(page.locator(".product-card h3")).toHaveText("Live Sale Ring");
   await page.getByRole("searchbox").fill("14g");
   await expect(page.locator(".product-card h3")).toHaveText("Live Sale Ring");
   await page.goto("/products/live-sale-ring");
   await expect(page.locator(".detail-price s")).toContainText("50,000.00");
+  await expect(page.locator(".detail-price small")).toHaveText(priceDisclaimer);
   await expect(page.getByText("ON SALE", { exact: true })).toBeVisible();
   await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
   await page.goto("/live-selling");
@@ -931,6 +936,21 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
   await expect(
     page.getByRole("link", { name: "Watch Live on Facebook" }),
   ).toHaveCount(0);
+  const date = manilaDate(startsAt);
+  await expect(
+    page.getByRole("heading", { name: "Upcoming Events", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".live-event-card")).toHaveCount(1);
+  await page.getByRole("link", { name: "View More Details" }).click();
+  await expect(page).toHaveURL(new RegExp(`/live-selling/${date}$`));
+  await expect(
+    page.getByRole("heading", { name: "Live items from this event" }),
+  ).toBeVisible();
+  await expect(page.locator(".live-event-album .product-card")).toHaveCount(1);
+  await expect(
+    page.locator(".live-event-album .product-price small"),
+  ).toHaveText(priceDisclaimer);
+  await page.goBack();
   const facebookLive = {
     id: live.id,
     title: live.title,
@@ -997,6 +1017,31 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
     },
   });
   expect(invalidPlatform.status()).toBe(400);
+  const pastStartsAt = new Date(Date.now() - 5 * 86400000).toISOString();
+  await post("sessions", {
+    title: "Past Test Live Session",
+    startsAt: pastStartsAt,
+    description: "Past session fixture.",
+    status: "Completed",
+    instagramUrl: "",
+    facebookUrl: "",
+    published: true,
+    replayId: null,
+    products: [{ productId, timestamp: null }],
+  });
+  await page.goto("/live-selling");
+  await expect(
+    page.getByRole("heading", { name: "Past Events", exact: true }),
+  ).toBeVisible();
+  const pastCard = page
+    .locator(".live-event-card")
+    .filter({ hasText: "Past Test Live Session" });
+  await expect(pastCard).toHaveCount(1);
+  await pastCard.getByRole("link", { name: "View More Details" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/live-selling/${manilaDate(pastStartsAt)}$`),
+  );
+  await expect(page.locator(".live-event-album .product-card")).toHaveCount(1);
 });
 
 test("live session preview media is private until publication and shown on its calendar date", async ({
@@ -1391,6 +1436,12 @@ test("production text, mobile layouts, navigation and published-only sitemap", a
   await expect(
     page.getByRole("heading", { name: /Sparkle\s+Made to Be Yours/ }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "See Showroom Items", exact: true }),
+  ).toHaveAttribute("href", "/showroom");
+  await expect(
+    page.getByRole("link", { name: "See Live Selling", exact: true }),
+  ).toHaveAttribute("href", "/live-selling");
   await expect(
     page.getByRole("img", {
       name: "Timeless Sparkle. Made to Be Yours.",

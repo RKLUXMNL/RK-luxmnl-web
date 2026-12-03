@@ -1043,6 +1043,13 @@ footer {
   color: #998774;
   margin-right: 10px;
 }
+.detail-price small {
+  display: block;
+  margin-top: 6px;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  color: #998774;
+}
 .detail-copy > p {
   font-size: 12px;
 }
@@ -3006,6 +3013,89 @@ legend {
 .live-session .product-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.live-event-group + .live-event-group {
+  margin-top: 45px;
+}
+.live-event-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.live-event-heading h2 {
+  font-size: 38px;
+  margin: 4px 0 0;
+}
+.live-event-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.live-event-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: #fffdf9;
+  overflow: hidden;
+}
+.live-event-image {
+  display: block;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: var(--champagne);
+}
+.live-event-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.live-event-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+.live-event-copy h3 {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 0;
+}
+.live-event-schedule {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.live-event-schedule > div {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 2px 12px;
+  font-size: 11px;
+}
+.live-event-schedule strong {
+  color: var(--deep-gold);
+}
+.live-event-schedule small {
+  grid-column: 2;
+  color: #998774;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.live-event-copy .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.live-event-session-list {
+  margin-top: 45px;
+}
+.live-event-banner .text-link {
+  display: inline-block;
+  margin-bottom: 20px;
+}
 .live-badge {
   background: #963b31;
   color: white;
@@ -3209,6 +3299,14 @@ legend {
     max-width: 420px;
     width: 100%;
   }
+  .live-event-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .live-event-grid {
+    grid-template-columns: 1fr;
+  }
   .reels-grid {
     gap: 20px;
   }
@@ -3238,6 +3336,12 @@ legend {
   }
   .live-session h2 {
     font-size: 34px;
+  }
+  .live-event-copy {
+    padding: 18px;
+  }
+  .live-event-copy h3 {
+    font-size: 24px;
   }
   .reels-grid {
     grid-template-columns: 1fr;

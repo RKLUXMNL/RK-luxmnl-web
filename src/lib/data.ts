@@ -1,5 +1,7 @@
 export const instagram = "https://www.instagram.com/rkluxmnl/";
 export const facebook = "https://www.facebook.com/rkluxmnl";
+export const priceDisclaimer =
+  "Prices are subject to change without prior notice";
 // Editorial illustrations can also be used by explicitly enabled demo records.
 export const photos = {
   ring: "/images/backgrounds/loose-diamond-stones.webp",

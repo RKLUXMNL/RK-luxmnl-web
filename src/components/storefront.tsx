@@ -20,6 +20,7 @@ import {
   money,
   isSaleProduct,
   hasStrikePrice,
+  priceDisclaimer,
   categories as preferredCategories,
 } from "@/lib/data";
 import { useStore } from "./store";
@@ -75,6 +76,7 @@ export function ProductCard({
         <div className="product-price">
           {hasStrikePrice(p) && <s>{money(p.originalPrice)}</s>}
           {money(p.price)}
+          <small>{priceDisclaimer}</small>
         </div>
         <span className="small">{p.status}</span>
         <div className="card-actions">
@@ -110,7 +112,10 @@ export function Home() {
           </p>
           <div className="button-row">
             <Link href="/showroom" className="btn">
-              Explore Collection <ArrowRight size={16} />
+              See Showroom Items <ArrowRight size={16} />
+            </Link>
+            <Link href="/live-selling" className="btn outline">
+              See Live Selling
             </Link>
             <Link href="/book-a-viewing" className="btn outline">
               Book a Viewing
