@@ -1044,6 +1044,67 @@ test("live calendar, Instagram and Facebook redirects, replay fallback and share
   await expect(page.locator(".live-event-album .product-card")).toHaveCount(1);
 });
 
+test("admin searches all products and creates a new product while associating a live session", async ({
+  page,
+}) => {
+  await loginPage(page);
+  await page.getByRole("button", { name: "Live Selling", exact: true }).click();
+  await page.getByRole("button", { name: "Add session", exact: true }).click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Searchable Association Live");
+  await page
+    .getByLabel("Date and time (Asia/Manila)", { exact: true })
+    .fill("2027-12-15T19:00");
+  const search = page.getByLabel("Search products to associate", {
+    exact: true,
+  });
+  await search.fill("Private Draft Ring");
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Private Draft Ring" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Test Solitaire" }),
+  ).toHaveCount(0);
+  await search.fill("Test Trilogy");
+  const trilogy = page.getByRole("checkbox", {
+    name: "Associate Test Trilogy",
+  });
+  await expect(trilogy).toBeVisible();
+  await trilogy.check();
+  await page
+    .getByRole("button", { name: "Add new product", exact: true })
+    .click();
+  await page
+    .getByLabel("Product name", { exact: true })
+    .fill("Live Added Ring");
+  await page.getByRole("button", { name: "Save product", exact: true }).click();
+  await expect(page.getByText("Changes saved.", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Associate Live Added Ring" }),
+  ).toBeChecked();
+  await expect(trilogy).toBeChecked();
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/sessions") &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Save content", exact: true }).click(),
+  ]);
+  const saved = await database.liveSellingSession.findFirst({
+    where: { title: "Searchable Association Live" },
+    include: { products: { include: { product: true } } },
+  });
+  expect(
+    saved?.products.map((item) => item.product.name).sort(),
+  ).toEqual(["Live Added Ring", "Test Trilogy"]);
+  const createdProduct = await database.product.findFirst({
+    where: { name: "Live Added Ring" },
+  });
+  expect(createdProduct?.published).toBe(false);
+});
+
 test("live session preview media is private until publication and shown on its calendar date", async ({
   page,
 }) => {

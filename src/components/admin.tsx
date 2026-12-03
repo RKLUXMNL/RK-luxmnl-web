@@ -75,6 +75,15 @@ function productThumbnail(product: AdminProduct) {
     <Photo src={`/api/media/${image.assetId}`} alt={product.name} />
   ) : null;
 }
+type ProductOption = {
+  id: string;
+  name: string;
+  slug: string;
+  availability: string;
+  placement: "SHOWROOM" | "LIVE";
+  published: boolean;
+  archived: boolean;
+};
 type SessionRow = {
   id: string;
   title: string;
@@ -132,6 +141,7 @@ type Data = {
   page: number;
   hasMore: boolean;
   products: AdminProduct[];
+  productOptions: ProductOption[];
   categories: Category[];
   inquiries: RequestRow[];
   appointments: RequestRow[];
@@ -587,6 +597,7 @@ function ContentEditor({
   value,
   data,
   onSave,
+  onCreateProduct,
   onRefresh,
   onClose,
 }: {
@@ -594,6 +605,7 @@ function ContentEditor({
   value: SessionRow | ReelRow | null;
   data: Data;
   onSave: (resource: string, payload: unknown) => Promise<boolean>;
+  onCreateProduct: (payload: unknown) => Promise<AdminProduct | null>;
   onRefresh: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -609,10 +621,26 @@ function ContentEditor({
     [selected, setSelected] = useState(
       value?.products.map((p) => p.productId) || [],
     ),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [productSearch, setProductSearch] = useState(""),
+    [newProductOpen, setNewProductOpen] = useState(false);
   const isLive = kind === "sessions";
   const facebookValue =
     value && "facebookUrl" in value ? value.facebookUrl : "";
+  const search = productSearch.trim().toLowerCase();
+  const visibleProducts = data.productOptions
+    .filter((product) => {
+      if (!search || selected.includes(product.id)) return true;
+      return [product.name, product.slug, product.availability, product.placement]
+        .join(" ")
+        .toLowerCase()
+        .includes(search);
+    })
+    .sort(
+      (a, b) =>
+        Number(selected.includes(b.id)) - Number(selected.includes(a.id)) ||
+        a.name.localeCompare(b.name),
+    );
   return (
     <section className="admin-editor">
       <div className="admin-title">
@@ -623,6 +651,22 @@ function ContentEditor({
           <X />
         </button>
       </div>
+      {newProductOpen && (
+        <ProductEditor
+          value={null}
+          data={data}
+          onSave={async (_resource, payload) => {
+            const created = await onCreateProduct(payload);
+            if (!created) return false;
+            setSelected((current) =>
+              current.includes(created.id) ? current : [...current, created.id],
+            );
+            return true;
+          }}
+          onRefresh={onRefresh}
+          onClose={() => setNewProductOpen(false)}
+        />
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -831,47 +875,93 @@ function ContentEditor({
         <fieldset>
           <legend>Associated jewelry</legend>
           <p className="small">
-            These are shared catalog records. Unpublished products never appear
-            publicly.
+            These are shared catalog records. Search all products and select the
+            pieces featured in this {isLive ? "live session" : "Reel"}. Archived
+            or unpublished products can be associated, but they stay hidden from
+            the public site.
           </p>
-          {data.products
-            .filter((p) => !p.archived)
-            .map((p) => (
-              <div key={p.id}>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(p.id)}
-                    onChange={(e) =>
-                      setSelected(
-                        e.target.checked
-                          ? [...selected, p.id]
-                          : selected.filter((id) => id !== p.id),
-                      )
-                    }
-                  />
-                  {p.name} {!p.published && "(unpublished)"}
-                </label>
-                {isLive && selected.includes(p.id) && (
-                  <label>
-                    Featured at (seconds, optional)
+          <div className="product-picker-tools">
+            <label>
+              Search products
+              <input
+                type="search"
+                aria-label="Search products to associate"
+                placeholder="Search name, slug, availability or placement…"
+                value={productSearch}
+                onChange={(e) => setProductSearch(e.target.value)}
+              />
+            </label>
+            {isLive && (
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => setNewProductOpen(true)}
+              >
+                <Plus size={16} /> Add new product
+              </button>
+            )}
+          </div>
+          <p className="small" role="status">
+            Showing {visibleProducts.length} of {data.productOptions.length}{" "}
+            products. Selected products stay visible while searching.
+          </p>
+          <div
+            className="product-picker"
+            role="group"
+            aria-label="Products to associate"
+          >
+            {visibleProducts.length ? (
+              visibleProducts.map((p) => (
+                <div className="product-picker-row" key={p.id}>
+                  <label className="check-label">
                     <input
-                      name={`timestamp.${p.id}`}
-                      type="number"
-                      min="0"
-                      step="1"
-                      defaultValue={
-                        value && "startsAt" in value
-                          ? (value.products.find(
-                              (item) => item.productId === p.id,
-                            )?.timestamp ?? "")
-                          : ""
+                      type="checkbox"
+                      aria-label={`Associate ${p.name}`}
+                      checked={selected.includes(p.id)}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, p.id]
+                            : selected.filter((id) => id !== p.id),
+                        )
                       }
                     />
+                    <span>
+                      {p.name}
+                      <small className="product-picker-meta">
+                        {" "}
+                        · {p.placement === "LIVE" ? "Live selling" : "Showroom"}
+                        {" · "}
+                        {p.availability}
+                        {!p.published && " · Unpublished"}
+                        {p.archived && " · Archived"}
+                      </small>
+                    </span>
                   </label>
-                )}
-              </div>
-            ))}
+                  {isLive && selected.includes(p.id) && (
+                    <label>
+                      Featured at (seconds, optional)
+                      <input
+                        name={`timestamp.${p.id}`}
+                        type="number"
+                        min="0"
+                        step="1"
+                        defaultValue={
+                          value && "startsAt" in value
+                            ? (value.products.find(
+                                (item) => item.productId === p.id,
+                              )?.timestamp ?? "")
+                            : ""
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+              ))
+            ) : (
+              <p className="small">No products match that search.</p>
+            )}
+          </div>
         </fieldset>
         {!isLive && (
           <label className="check-label">
@@ -1033,18 +1123,27 @@ export function Admin() {
       .then(setData)
       .catch((e) => setError(e.message));
   }, []);
-  async function save(resource: string, payload: unknown) {
+  async function persist<T = Record<string, unknown>>(
+    resource: string,
+    payload: unknown,
+  ): Promise<T | null> {
     try {
-      await api(`/api/admin/${resource}`, payload);
+      const result = await api<T>(`/api/admin/${resource}`, payload);
       setFeedback("Changes saved.");
       setError("");
       await refresh();
       router.refresh();
-      return true;
+      return result;
     } catch (e) {
       setError((e as Error).message);
-      return false;
+      return null;
     }
+  }
+  async function save(resource: string, payload: unknown) {
+    return (await persist(resource, payload)) !== null;
+  }
+  async function createProduct(payload: unknown) {
+    return persist<AdminProduct>("products", payload);
   }
   async function remove(resource: string, id: string) {
     const category = data?.categories.find((c) => c.id === id);
@@ -1687,6 +1786,7 @@ export function Admin() {
                     value={contentEdit}
                     data={data}
                     onSave={save}
+                    onCreateProduct={createProduct}
                     onRefresh={refresh}
                     onClose={() => setContentEdit(undefined)}
                   />

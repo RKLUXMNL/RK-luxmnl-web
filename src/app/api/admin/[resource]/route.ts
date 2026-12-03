@@ -64,6 +64,7 @@ export async function GET(req: Request, { params }: Context) {
       : {};
     const [
       products,
+      productOptions,
       categories,
       inquiries,
       appointments,
@@ -83,6 +84,18 @@ export async function GET(req: Request, { params }: Context) {
         orderBy: { createdAt: "desc" },
         take,
         skip,
+      }),
+      db.product.findMany({
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          availability: true,
+          placement: true,
+          published: true,
+          archived: true,
+        },
+        orderBy: { name: "asc" },
       }),
       db.category.findMany({
         where: { archived: false },
@@ -181,6 +194,7 @@ export async function GET(req: Request, { params }: Context) {
         ...p,
         categoryIds: p.productCategories.map((item) => item.categoryId),
       })),
+      productOptions,
       categories,
       inquiries,
       appointments,
