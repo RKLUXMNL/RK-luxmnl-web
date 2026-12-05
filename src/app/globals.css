@@ -3438,7 +3438,7 @@ body:has(.print-sheet) footer {
   display: none !important;
 }
 .print-sheet {
-  max-width: 1000px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 26px;
   background: white;
@@ -3453,8 +3453,13 @@ body:has(.print-sheet) footer {
   border-bottom: 2px solid #222;
   padding-bottom: 14px;
 }
+.print-header .eyebrow {
+  display: block;
+  margin-bottom: 6px;
+}
 .print-header h1 {
-  font-size: 25px;
+  font-size: 28px;
+  line-height: 1.1;
 }
 .print-header p {
   font-size: 12px;
@@ -3464,98 +3469,121 @@ body:has(.print-sheet) footer {
   margin: 18px 0;
 }
 .print-table {
+  width: 100%;
   table-layout: fixed;
   white-space: normal;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  border-collapse: collapse;
+}
+.print-table th,
+.print-table td {
+  border: 1px solid #d8d1c6;
+  padding: 10px 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .print-table th {
-  padding: 10px;
-  border-bottom: 2px solid #222;
   background: #f4efe7;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
 }
-.print-table td {
-  padding: 16px 10px;
-  border-top: 1px solid #ddd;
-  vertical-align: top;
+.print-table thead {
+  display: table-header-group;
 }
-.print-table tr {
+.print-table tbody tr {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-.print-product-column {
-  width: 22%;
+.print-col-picture {
+  width: 14%;
 }
-.print-description-column {
-  width: 27%;
+.print-col-description {
+  width: 24%;
 }
-.print-details-column {
-  width: 33%;
+.print-col-size {
+  width: 8%;
 }
-.print-price-column {
+.print-col-carat {
+  width: 8%;
+}
+.print-col-metal {
+  width: 10%;
+}
+.print-col-weight {
+  width: 8%;
+}
+.print-col-other {
   width: 18%;
 }
-.print-product-cell .eyebrow {
-  display: block;
-  margin-top: 10px;
+.print-col-price {
+  width: 10%;
 }
-.print-product-cell h2 {
-  font-size: 19px;
-  margin: 5px 0 10px;
+.print-picture-cell {
+  text-align: center;
+  vertical-align: middle;
 }
-.print-photo {
+.print-photo,
+.print-empty-photo {
   display: block;
   width: 100%;
-  max-width: 180px;
-  height: 150px;
-  object-fit: contain;
+  max-width: 160px;
+  height: 140px;
+  margin: 0 auto;
   background: #faf7f2;
 }
+.print-photo {
+  object-fit: contain;
+}
+.print-empty-photo {
+  display: grid;
+  place-items: center;
+  color: #777;
+  font-size: 12px;
+}
+.print-product-name {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1a1714;
+}
 .print-description {
-  line-height: 1.6;
+  line-height: 1.55;
+}
+.print-spec-cell {
+  white-space: pre-wrap;
+}
+.print-other-cell {
+  line-height: 1.5;
 }
 .print-price {
   font-weight: 700;
   color: #7a5a20;
+  white-space: normal;
 }
 .print-price s {
+  display: block;
+  margin-bottom: 4px;
   color: #777;
   font-weight: 400;
-  margin-right: 8px;
 }
-.print-badge {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 3px 8px;
-  border: 1px solid #8a632e;
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-.print-group {
-  margin-top: 14px;
-}
-.print-group h3 {
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-}
-.print-group dl > div {
-  display: grid;
-  grid-template-columns: 155px minmax(0, 1fr);
-  gap: 12px;
-  padding: 5px 0;
-  border-top: 1px solid #eee;
-  font-size: 11px;
-}
-.print-group dt {
-  font-weight: 700;
+.print-price span {
+  display: block;
 }
 @media print {
   @page {
-    margin: 12mm;
+    size: landscape;
+    margin: 10mm;
   }
   body {
     background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .print-button {
     display: none !important;
@@ -3564,7 +3592,16 @@ body:has(.print-sheet) footer {
     max-width: none;
     padding: 0;
   }
-  .print-photo {
-    max-height: 45mm;
+  .print-table {
+    font-size: 9px;
+  }
+  .print-table th,
+  .print-table td {
+    padding: 6px 5px;
+  }
+  .print-photo,
+  .print-empty-photo {
+    max-width: 100%;
+    height: 32mm;
   }
 }

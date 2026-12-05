@@ -334,17 +334,32 @@ test("admin printable selection shows full product details behind login", async 
   expect(html).toContain("Test Solitaire");
   expect(html).toContain("₱10,000.00");
   expect(html).toContain("Test-approved metal");
-  expect(html).toContain("Specifications");
+  expect(html).toContain("Picture");
+  expect(html).toContain("Other Details");
   expect([302, 307]).toContain(
     (await anon.get(`/admin/print?ids=${productId}`, { maxRedirects: 0 }))
       .status(),
   );
   await loginPage(page);
   await page.goto(`/admin/print?ids=${productId}`);
-  await expect(page.locator(".print-details")).toContainText(
+  await expect(page.locator(".print-table thead th")).toHaveText([
+    "Picture",
+    "Description",
+    "Size",
+    "Carat",
+    "Metal",
+    "Weight",
+    "Other Details",
+    "Prices",
+  ]);
+  await expect(page.locator(".print-product-name")).toContainText(
+    "Test Solitaire",
+  );
+  await expect(page.locator(".print-price")).toContainText("₱10,000.00");
+  await expect(page.locator(".print-spec-cell").nth(2)).toContainText(
     "Test-approved metal",
   );
-  await expect(page.locator(".print-details")).not.toContainText("Inclusions");
+  await expect(page.locator(".print-other-cell")).not.toContainText("Inclusions");
   await page.goto("/admin");
   await page.getByRole("button", { name: "Products", exact: true }).click();
   await page.getByLabel("Search admin products").fill("Live Sale Ring");
@@ -364,18 +379,26 @@ test("admin printable selection shows full product details behind login", async 
     page.getByRole("button", { name: /Print selected/ }).click(),
   ]);
   await expect(popup).toHaveURL(/\/admin\/print\?ids=/);
-  await expect(
-    popup.getByRole("heading", { name: "Live Sale Ring", exact: true }),
-  ).toBeVisible();
-  await expect(
-    popup.getByText("Japan setting", { exact: true }),
-  ).toBeVisible();
   await expect(popup.locator(".print-table thead th")).toHaveText([
-    "Product",
+    "Picture",
     "Description",
-    "Details",
-    "Price",
+    "Size",
+    "Carat",
+    "Metal",
+    "Weight",
+    "Other Details",
+    "Prices",
   ]);
+  await expect(
+    popup.locator(".print-product-name", { hasText: "Live Sale Ring" }),
+  ).toBeVisible();
+  await expect(popup.locator(".print-spec-cell").nth(2)).toContainText(
+    "Japan setting",
+  );
+  await expect(popup.locator(".print-spec-cell").nth(3)).toContainText(
+    "18k gold 14g",
+  );
+  await expect(popup.locator(".print-price")).toContainText("₱48,000.00");
   await page.getByRole("button", { name: "Media Library", exact: true }).click();
   await expect(page.locator(".admin-asset-thumb").first()).toBeVisible();
 });
