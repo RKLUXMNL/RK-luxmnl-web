@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Slider from "@radix-ui/react-slider";
 import {
   Diamond,
@@ -378,19 +378,29 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
     [sort, setSort] = useState("name"),
     [priceMode, setPriceMode] = useState("all"),
     [range, setRange] = useState<number[] | null>(null),
-    [page, setPage] = useState(1),
+    [visibleCount, setVisibleCount] = useState(12),
     [filters, setFilters] = useState(false);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setCategory(params.get("category") || "All");
-    if (params.has("search"))
-      document.getElementById("product-search")?.focus();
-    const syncCategory = () => {
-      const next = new URLSearchParams(window.location.search).get("category");
-      setCategory(next || "All");
+    const focusSearch = () => {
+      const input = document.getElementById("product-search") as
+        | HTMLInputElement
+        | null;
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: "center", behavior: "smooth" });
     };
-    window.addEventListener("popstate", syncCategory);
-    return () => window.removeEventListener("popstate", syncCategory);
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      setCategory(params.get("category") || "All");
+      if (params.has("search")) window.requestAnimationFrame(focusSearch);
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("rk-search", focusSearch);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("rk-search", focusSearch);
+    };
   }, []);
   function updateCategory(name: string) {
     const params = new URLSearchParams(window.location.search);
@@ -403,10 +413,9 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
       `${window.location.pathname}${query ? `?${query}` : ""}`,
     );
     setCategory(name);
-    setPage(1);
   }
   useEffect(() => {
-    setPage(1);
+    setVisibleCount(12);
   }, [search, category, sort, priceMode, range]);
   const terms = search
     .toLowerCase()
@@ -427,6 +436,8 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
         Math.min(max, Math.max(range[1], min)),
       ]
     : [min, max];
+  const availabilityRank = (status: string) =>
+    status.trim().toLowerCase() === "sold" ? 1 : 0;
   const filtered = scopedProducts
     .filter(
       (p) =>
@@ -439,28 +450,41 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
             ? p.price !== null && p.price >= values[0] && p.price <= values[1]
             : true),
     )
-    .sort((a, b) =>
-      sort === "name"
+    .sort((a, b) => {
+      const availability = availabilityRank(a.status) - availabilityRank(b.status);
+      if (availability) return availability;
+      return sort === "name"
         ? a.name.localeCompare(b.name)
         : sort === "price-low"
           ? (a.price ?? Infinity) - (b.price ?? Infinity)
           : sort === "price-high"
             ? (b.price ?? -Infinity) - (a.price ?? -Infinity)
-            : 0,
+            : 0;
+    });
+  const visibleProducts = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!hasMore) return;
+    const node = loadMoreRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) => count + 12);
+        }
+      },
+      { rootMargin: "400px 0px" },
     );
-  const pageSize = 12;
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
-  const pageProducts = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length]);
   function reset() {
     setSearch("");
     setSort("name");
     setRange(null);
     setPriceMode("all");
-    setPage(1);
+    setVisibleCount(12);
     updateCategory("All");
   }
   return (
@@ -476,183 +500,193 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
         }
         text="Discover jewelry selected for meaningful moments."
       />
-      <div className="catalog-toolbar">
-        <input
-          type="search"
-          id="product-search"
-          aria-label="Search products"
-          placeholder="Search by name, detail, price, or weight…"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-        <button
-          className="btn outline filter-toggle"
-          onClick={() => setFilters(!filters)}
-        >
-          <SlidersHorizontal size={16} /> Filters
-        </button>
-        <select
-          aria-label="Sort products"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="name">Alphabetical (A–Z)</option>
-          <option value="featured">Featured selection</option>
-          <option value="price-low">Price: low to high</option>
-          <option value="price-high">Price: high to low</option>
-        </select>
-      </div>
-      <div className={"filters " + (filters ? "expanded" : "")}>
-        <div className="filter-chips">
-          {["All", ...categories].map((name) => (
-            <button
-              key={name}
-              className={category === name ? "selected" : ""}
-              onClick={() => updateCategory(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="price-filter">
-          <label>
-            Pricing
-            <select
-              value={priceMode}
-              aria-label="Pricing"
-              onChange={(e) => setPriceMode(e.target.value)}
-            >
-              <option value="all">All jewelry</option>
-              <option value="priced">Published prices only</option>
-              <option value="inquiry">Price Upon Inquiry only</option>
-            </select>
-          </label>
-          {prices.length > 0 && (
-            <>
-              <div className="range-values">
-                {money(values[0])} — {money(values[1])}
-              </div>
-              <Slider.Root
-                className="dual-slider"
-                aria-label="Product price range"
-                min={min}
-                max={max === min ? min + 1 : max}
-                step={0.01}
-                disabled={max === min}
-                value={values}
-                onValueChange={(value) => {
-                  setRange(value);
-                  setPriceMode("priced");
-                  setPage(1);
-                }}
-              >
-                <Slider.Track className="slider-track">
-                  <Slider.Range className="slider-range" />
-                </Slider.Track>
-                <Slider.Thumb
-                  className="slider-thumb"
-                  aria-label="Minimum price"
-                />
-                <Slider.Thumb
-                  className="slider-thumb"
-                  aria-label="Maximum price"
-                />
-              </Slider.Root>
-              <div className="form-row">
-                <label>
-                  Minimum price
-                  <input
-                    type="number"
-                    min={min}
-                    max={values[1]}
-                    value={values[0]}
-                    onChange={(e) => {
-                      setRange([
-                        Math.min(
-                          values[1],
-                          Math.max(min, Number(e.target.value)),
-                        ),
-                        values[1],
-                      ]);
-                      setPriceMode("priced");
-                    }}
-                  />
-                </label>
-                <label>
-                  Maximum price
-                  <input
-                    type="number"
-                    min={values[0]}
-                    max={max}
-                    value={values[1]}
-                    onChange={(e) => {
-                      setRange([
-                        values[0],
-                        Math.max(
-                          values[0],
-                          Math.min(max, Number(e.target.value)),
-                        ),
-                      ]);
-                      setPriceMode("priced");
-                    }}
-                  />
-                </label>
-              </div>
-            </>
-          )}
-          <button className="text-link" onClick={reset}>
-            Reset Filters
+      <div className="catalog-layout">
+        <aside className="catalog-sidebar" aria-label="Product filters">
+          <div className="catalog-sidebar-block">
+            <p className="catalog-sidebar-title">Browse by</p>
+            <div className="catalog-categories">
+              {["All", ...categories].map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={category === name ? "selected" : ""}
+                  aria-pressed={category === name}
+                  onClick={() => updateCategory(name)}
+                >
+                  {name === "All" ? "All products" : name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn outline filter-toggle"
+            onClick={() => setFilters(!filters)}
+            aria-expanded={filters}
+            aria-controls="catalog-price-filters"
+          >
+            <SlidersHorizontal size={16} /> {filters ? "Hide filters" : "More filters"}
           </button>
+          <div
+            id="catalog-price-filters"
+            className={"catalog-sidebar-block catalog-price-panel " + (filters ? "expanded" : "")}
+          >
+            <p className="catalog-sidebar-title">Price</p>
+            <div className="price-filter">
+              <label>
+                Pricing
+                <select
+                  value={priceMode}
+                  aria-label="Pricing"
+                  onChange={(e) => setPriceMode(e.target.value)}
+                >
+                  <option value="all">All jewelry</option>
+                  <option value="priced">Published prices only</option>
+                  <option value="inquiry">Price Upon Inquiry only</option>
+                </select>
+              </label>
+              {prices.length > 0 && (
+                <>
+                  <div className="range-values">
+                    {money(values[0])} — {money(values[1])}
+                  </div>
+                  <Slider.Root
+                    className="dual-slider"
+                    aria-label="Product price range"
+                    min={min}
+                    max={max === min ? min + 1 : max}
+                    step={0.01}
+                    disabled={max === min}
+                    value={values}
+                    onValueChange={(value) => {
+                      setRange(value);
+                      setPriceMode("priced");
+                    }}
+                  >
+                    <Slider.Track className="slider-track">
+                      <Slider.Range className="slider-range" />
+                    </Slider.Track>
+                    <Slider.Thumb
+                      className="slider-thumb"
+                      aria-label="Minimum price"
+                    />
+                    <Slider.Thumb
+                      className="slider-thumb"
+                      aria-label="Maximum price"
+                    />
+                  </Slider.Root>
+                  <div className="form-row">
+                    <label>
+                      Minimum price
+                      <input
+                        type="number"
+                        min={min}
+                        max={values[1]}
+                        value={values[0]}
+                        onChange={(e) => {
+                          setRange([
+                            Math.min(
+                              values[1],
+                              Math.max(min, Number(e.target.value)),
+                            ),
+                            values[1],
+                          ]);
+                          setPriceMode("priced");
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Maximum price
+                      <input
+                        type="number"
+                        min={values[0]}
+                        max={max}
+                        value={values[1]}
+                        onChange={(e) => {
+                          setRange([
+                            values[0],
+                            Math.max(
+                              values[0],
+                              Math.min(max, Number(e.target.value)),
+                            ),
+                          ]);
+                          setPriceMode("priced");
+                        }}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+              <button type="button" className="text-link" onClick={reset}>
+                Reset Filters
+              </button>
+            </div>
+          </div>
+        </aside>
+        <div className="catalog-main">
+          <div className="catalog-toolbar">
+            <input
+              type="search"
+              id="product-search"
+              aria-label="Search products"
+              placeholder="Search by name, detail, price, or weight…"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+              }}
+            />
+            <select
+              aria-label="Sort products"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="name">Alphabetical (A–Z)</option>
+              <option value="featured">Featured selection</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </div>
+          <p className="small catalog-count">
+            Showing {visibleProducts.length} of {filtered.length}{" "}
+            {filtered.length === 1 ? "piece" : "pieces"}
+          </p>
+          {filtered.length ? (
+            <>
+              <div className="product-grid">
+                {visibleProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} category={category} />
+                ))}
+              </div>
+              {hasMore && (
+                <div className="catalog-load-more" ref={loadMoreRef}>
+                  <button
+                    type="button"
+                    className="btn outline"
+                    onClick={() => setVisibleCount((count) => count + 12)}
+                  >
+                    Load more
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="empty">
+              <Heart />
+              <h3>
+                {wishlistOnly ? "Your personal edit awaits." : "No pieces found"}
+              </h3>
+              <p>
+                {scopedProducts.length
+                  ? "Try another search or reset your filters."
+                  : "Contact us for a personal selection from our current jewelry offerings."}
+              </p>
+              <Link className="btn outline" href="/contact">
+                Contact RK Luxmnl
+              </Link>
+            </div>
+          )}
         </div>
       </div>
-      <p className="small">
-        {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
-      </p>
-      {filtered.length ? (
-        <div className="product-grid">
-          {pageProducts.map((p) => (
-            <ProductCard key={p.id} product={p} category={category} />
-          ))}
-        </div>
-      ) : (
-        <div className="empty">
-          <Heart />
-          <h3>
-            {wishlistOnly ? "Your personal edit awaits." : "No pieces found"}
-          </h3>
-          <p>
-            {scopedProducts.length
-              ? "Try another search or reset your filters."
-              : "Contact us for a personal selection from our current jewelry offerings."}
-          </p>
-          <Link className="btn outline" href="/contact">
-            Contact RK Luxmnl
-          </Link>
-        </div>
-      )}
-      {pageCount > 1 && (
-        <nav className="pagination" aria-label="Product pages">
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-            (number) => (
-              <button
-                key={number}
-                className={number === currentPage ? "current" : ""}
-                aria-label={`Page ${number}`}
-                aria-current={number === currentPage ? "page" : undefined}
-                onClick={() => {
-                  setPage(number);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              >
-                {number}
-              </button>
-            ),
-          )}
-        </nav>
-      )}
     </section>
   );
 }

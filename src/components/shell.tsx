@@ -61,7 +61,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="header-icons">
-          <Link href="/showroom?search=true" aria-label="Search jewelry">
+          <Link
+            href="/showroom?search=true"
+            aria-label="Search jewelry"
+            onClick={(e) => {
+              if (path !== "/showroom") return;
+              e.preventDefault();
+              const params = new URLSearchParams(window.location.search);
+              params.set("search", "true");
+              window.history.replaceState(
+                null,
+                "",
+                `/showroom?${params.toString()}`,
+              );
+              window.dispatchEvent(new Event("rk-search"));
+            }}
+          >
             <Search size={19} />
           </Link>
           <Link

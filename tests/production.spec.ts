@@ -554,7 +554,7 @@ test("related products rank matching descriptions and carat titles first", async
   }
 });
 
-test("catalog search, derived dual range, inquiry-only pricing, sorting and reset", async ({
+test("catalog search, derived dual range, inquiry-only pricing, sorting, sold-last and reset", async ({
   page,
 }) => {
   expect((await anon.get("/shop", { maxRedirects: 0 })).status()).toBe(308);
@@ -569,15 +569,14 @@ test("catalog search, derived dual range, inquiry-only pricing, sorting and rese
   await expect(page.locator(".product-card h3")).toHaveText("Test Solitaire");
   await page.goto("/showroom");
   await expect(
+    page.getByRole("button", { name: "All products", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
     page.getByRole("slider", { name: "Minimum price" }),
   ).toHaveAttribute("aria-valuemin", "10000");
   await expect(
     page.getByRole("slider", { name: "Maximum price" }),
   ).toHaveAttribute("aria-valuemax", "50000");
-  await page
-    .getByLabel("Maximum price", { exact: true })
-    .filter({ hasNot: page.locator("[role=slider]") })
-    .count();
   await page.locator("input[type=number]").last().fill("20000");
   await expect(page.locator(".product-card")).toHaveCount(1);
   await expect(page.locator(".product-card h3")).toHaveText("Test Solitaire");
@@ -585,12 +584,23 @@ test("catalog search, derived dual range, inquiry-only pricing, sorting and rese
   await expect(page.locator(".product-card h3")).toHaveText(
     "Test Inquiry Ring",
   );
-  await page.getByRole("button", { name: "Reset Filters" }).click();
+  await database.product.update({
+    where: { id: secondId },
+    data: { availability: "Sold" },
+  });
+  await page.goto("/showroom");
   await expect(page.locator(".product-card")).toHaveCount(3);
+  await expect(page.locator(".product-card h3").last()).toContainText(
+    "Test Trilogy",
+  );
   await page.getByRole("searchbox").fill("Trilogy");
   await expect(page.locator(".product-card")).toHaveCount(1);
   await page.getByRole("link", { name: "View details", exact: true }).click();
   await expect(page).toHaveURL(/products\/test-trilogy/);
+  await database.product.update({
+    where: { id: secondId },
+    data: { availability: "Available" },
+  });
 });
 
 test("showroom category persists through product links, breadcrumbs and browser back", async ({
@@ -601,9 +611,9 @@ test("showroom category persists through product links, breadcrumbs and browser 
     .getByRole("button", { name: "Diamond Rings", exact: true })
     .click();
   await expect(page).toHaveURL(/category=Diamond/);
-  await expect(page.locator(".filter-chips button.selected")).toHaveText(
-    "Diamond Rings",
-  );
+  await expect(
+    page.getByRole("button", { name: "Diamond Rings", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: "View details", exact: true }).first().click();
   await expect(page).toHaveURL(/products\/.*category=Diamond/);
   await page
@@ -611,16 +621,16 @@ test("showroom category persists through product links, breadcrumbs and browser 
     .getByRole("link", { name: "The collection", exact: true })
     .click();
   await expect(page).toHaveURL(/showroom\?category=Diamond/);
-  await expect(page.locator(".filter-chips button.selected")).toHaveText(
-    "Diamond Rings",
-  );
+  await expect(
+    page.getByRole("button", { name: "Diamond Rings", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: "View details", exact: true }).first().click();
   await expect(page).toHaveURL(/products\/.*category=Diamond/);
   await page.goBack();
   await expect(page).toHaveURL(/showroom\?category=Diamond/);
-  await expect(page.locator(".filter-chips button.selected")).toHaveText(
-    "Diamond Rings",
-  );
+  await expect(
+    page.getByRole("button", { name: "Diamond Rings", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("showroom search covers live products, details, prices, sale and live badges", async ({
