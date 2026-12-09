@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Slider from "@radix-ui/react-slider";
 import {
   Diamond,
@@ -402,7 +402,7 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
       window.removeEventListener("rk-search", focusSearch);
     };
   }, []);
-  function updateCategory(name: string) {
+  const updateCategory = useCallback((name: string) => {
     const params = new URLSearchParams(window.location.search);
     if (name === "All") params.delete("category");
     else params.set("category", name);
@@ -413,7 +413,7 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
       `${window.location.pathname}${query ? `?${query}` : ""}`,
     );
     setCategory(name);
-  }
+  }, []);
   useEffect(() => {
     setVisibleCount(12);
   }, [search, category, sort, priceMode, range]);
@@ -436,13 +436,24 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
         Math.min(max, Math.max(range[1], min)),
       ]
     : [min, max];
+  const visibleCategories = categories.filter((name) =>
+    scopedProducts.some((product) => product.categories.includes(name)),
+  );
+  const activeCategory =
+    category === "All" || visibleCategories.includes(category) ? category : "All";
   const availabilityRank = (status: string) =>
     status.trim().toLowerCase() === "sold" ? 1 : 0;
+  useEffect(() => {
+    if (category !== "All" && !visibleCategories.includes(category)) {
+      updateCategory("All");
+    }
+  }, [category, visibleCategories, updateCategory]);
+
   const filtered = scopedProducts
     .filter(
       (p) =>
         (!wishlistOnly || wishlist.includes(p.id)) &&
-        (category === "All" || p.categories.includes(category)) &&
+        (activeCategory === "All" || p.categories.includes(activeCategory)) &&
         terms.every((term) => productSearchText(p).includes(term)) &&
         (priceMode === "inquiry"
           ? p.price === null
@@ -505,12 +516,12 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
           <div className="catalog-sidebar-block">
             <p className="catalog-sidebar-title">Browse by</p>
             <div className="catalog-categories">
-              {["All", ...categories].map((name) => (
+              {["All", ...visibleCategories].map((name) => (
                 <button
                   key={name}
                   type="button"
-                  className={category === name ? "selected" : ""}
-                  aria-pressed={category === name}
+                  className={activeCategory === name ? "selected" : ""}
+                  aria-pressed={activeCategory === name}
                   onClick={() => updateCategory(name)}
                 >
                   {name === "All" ? "All products" : name}
@@ -654,7 +665,7 @@ export function Catalog({ wishlistOnly = false }: { wishlistOnly?: boolean }) {
             <>
               <div className="product-grid">
                 {visibleProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} category={category} />
+                  <ProductCard key={p.id} product={p} category={activeCategory} />
                 ))}
               </div>
               {hasMore && (

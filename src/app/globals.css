@@ -908,6 +908,9 @@ footer {
   margin-top: 35px;
   align-items: start;
 }
+.catalog-main {
+  min-width: 0;
+}
 .catalog-sidebar {
   position: sticky;
   top: 112px;
@@ -917,6 +920,7 @@ footer {
   padding: 22px 20px;
   border: 1px solid var(--border);
   background: #fffaf3;
+  min-width: 0;
 }
 .catalog-sidebar-block {
   display: grid;
@@ -2685,9 +2689,22 @@ td {
   max-width: 320px;
   width: 100%;
 }
+.catalog-sidebar .price-filter {
+  min-width: 0;
+  max-width: none;
+}
+.catalog-sidebar .form-row {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.catalog-sidebar .price-filter label {
+  min-width: 0;
+}
 .range-values {
   font-size: 11px;
-  margin: 18px 0;
+  margin: 14px 0 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .dual-slider {
   position: relative;
@@ -2697,6 +2714,7 @@ td {
   touch-action: none;
   height: 35px;
   width: 100%;
+  min-width: 0;
 }
 .slider-track {
   position: relative;
@@ -2704,6 +2722,7 @@ td {
   background: var(--border);
   height: 3px;
   border-radius: 3px;
+  min-width: 0;
 }
 .slider-range {
   position: absolute;
@@ -2712,8 +2731,8 @@ td {
 }
 .slider-thumb {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   background: var(--ivory);
   border: 2px solid var(--deep-gold);
   border-radius: 50%;
