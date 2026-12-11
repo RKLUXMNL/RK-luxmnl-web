@@ -409,7 +409,7 @@ export function LiveSelling({
   sessions: LiveSession[];
   liveProducts: Product[];
 }) {
-  const events = groupEvents(sessions).sort((a, b) => b.date.localeCompare(a.date));
+  const events = groupEvents(sessions).sort((a, b) => a.date.localeCompare(b.date));
   return (
     <>
       <section className="live-shop-hero" aria-label="Live selling schedule">
