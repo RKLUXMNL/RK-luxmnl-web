@@ -1019,6 +1019,70 @@ footer {
 .catalog > .small {
   margin: 20px 0;
 }
+.live-shop-hero {
+  position: relative;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  padding: 88px 6%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: #d8c6ad;
+}
+.live-shop-hero-media { position: absolute; inset: 0; }
+.live-shop-hero-media img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 38%;
+  filter: saturate(.72) brightness(.78);
+}
+.live-shop-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #2a1a1240, #2a1a1266);
+}
+.live-shop-hero-copy { position: relative; z-index: 1; text-align: center; }
+.live-shop-hero-copy h1 {
+  margin: 0; font-size: clamp(38px, 5vw, 68px); line-height: 1.05; letter-spacing: 1px;
+  color: #fffaf3; text-shadow: 0 2px 18px #2a1a1240;
+}
+.live-shop-section { background: linear-gradient(180deg, #fbf5ee 0%, #f6efe6 100%); }
+.live-date-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 36px; max-width: 1120px; margin: 0 auto;
+}
+.live-date-card {
+  background: rgba(255,252,247,.94); border: 1px solid #ece1d2; border-radius: 6px;
+  box-shadow: 0 10px 28px #3b24180a; padding: 28px 24px 24px; text-align: center;
+  min-height: 250px; display: flex; flex-direction: column; align-items: center;
+}
+.live-date-month { margin: 0; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #6f6258; }
+.live-date-day {
+  margin: 8px 0 12px; font-family: var(--font-shop-heading), Georgia, serif;
+  font-size: clamp(58px, 5.2vw, 78px); line-height: .95; color: #5a4636;
+}
+.live-date-title {
+  margin: 0; min-height: 44px; max-width: 240px; font-size: 11px; line-height: 1.8;
+  letter-spacing: 2px; text-transform: uppercase; color: #5a4a3f;
+}
+.live-date-more { margin: 8px 0 0; font-size: 10px; color: #7a6a5f; }
+.live-date-cta {
+  margin-top: auto; min-width: 150px; justify-content: center;
+  background: #6b1222; border-color: #6b1222; color: #fffaf3;
+  font-size: 11px; letter-spacing: 1.5px; padding: 12px 20px;
+}
+.live-date-cta:hover { background: #54101c; border-color: #54101c; color: #fffaf3; }
+.live-shop-empty { max-width: 720px; margin: 0 auto; }
+.live-event-products { display: grid; gap: 22px; }
+.live-event-product {
+  display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 24px; padding: 20px; border: 1px solid var(--border); background: #fffaf4;
+}
+.live-event-product-image { display: block; background: #f3ece3; aspect-ratio: 1; }
+.live-event-product-image img { width: 100%; height: 100%; object-fit: cover; }
+.live-event-product-copy h3 { margin: 6px 0 10px; font-size: 34px; line-height: 1.1; }
+.live-event-product-copy h3 a { color: inherit; }
+.live-event-product-desc { margin: 0 0 14px; font-size: 12px; line-height: 1.8; color: #5f5349; }
+.live-event-product-specs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 20px; margin: 0 0 16px; }
+.live-event-product-specs dt { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: #7b6a5d; }
+.live-event-product-specs dd { margin: 4px 0 0; font-size: 13px; color: #3f342d; overflow-wrap: anywhere; }
 .catalog > .center {
   margin-top: 32px;
 }
@@ -3732,3 +3796,16 @@ body:has(.print-sheet) footer {
     height: 32mm;
   }
 }
+
+/* live selling redesign */
+.media-source-actions { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.media-source-action { position:relative; cursor:pointer; }
+.media-source-action input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+.media-source-action.disabled { opacity:.55; pointer-events:none; }
+.camera-capture { border:1px solid var(--border); background:#fffaf4; padding:16px; display:grid; gap:14px; }
+.camera-capture-head { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.camera-mode-row { display:flex; gap:10px; flex-wrap:wrap; }
+.camera-preview { background:#efe7db; border:1px solid var(--border); min-height:220px; display:grid; place-items:center; overflow:hidden; }
+.camera-live { width:100%; max-height:420px; object-fit:contain; background:#1d1713; }
+.camera-capture .btn.selected { background: var(--chocolate); color: var(--ivory); border-color: var(--chocolate); }
+@media (max-width: 700px) { .media-source-actions { flex-direction:column; align-items:stretch; } .media-source-action { justify-content:center; } }

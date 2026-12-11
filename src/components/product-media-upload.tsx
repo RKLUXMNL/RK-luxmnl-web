@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Upload, Check, RotateCcw, X, Video } from "lucide-react";
+import { Camera, Check, ImagePlus, RotateCcw, Upload, Video, X } from "lucide-react";
 import { api } from "@/lib/client";
 import {
   inspectVideo,
@@ -8,6 +8,7 @@ import {
   UploadAuthorization,
 } from "@/lib/upload-client";
 import { Photo } from "./ui";
+import { CameraCapture } from "./camera-capture";
 type State =
   "pending" | "uploading" | "processing" | "ready" | "failed" | "cancelled";
 type Job = {
@@ -35,7 +36,8 @@ export function ProductMediaUpload({
 }) {
   const [jobs, setJobs] = useState<Job[]>([]),
     [running, setRunning] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [cameraOpen, setCameraOpen] = useState(false);
   const active = useRef(false),
     batchNumber = useRef(0),
     order = useRef<{ id: string; batch: number }[]>([]),
@@ -69,8 +71,8 @@ export function ProductMediaUpload({
     onPendingChange(pending > 0);
   }, [pending, onPendingChange]);
   const remaining = Math.max(0, 30 - selectedIds.length - pending);
-  function select(files: FileList | null) {
-    if (!files) return;
+  function addFiles(chosen: File[]) {
+    if (!chosen.length) return;
     setError("");
     const allowed = [
       "image/jpeg",
@@ -78,10 +80,10 @@ export function ProductMediaUpload({
       "image/webp",
       "video/mp4",
       "video/webm",
+      "video/quicktime",
     ];
-    const chosen = Array.from(files);
     if (chosen.some((file) => !allowed.includes(file.type) || !file.size)) {
-      setError("Choose non-empty JPEG, PNG, WebP, MP4 or WebM files.");
+      setError("Choose non-empty JPEG, PNG, WebP, MP4, MOV or WebM files.");
       return;
     }
     if (chosen.length > remaining) {
@@ -108,6 +110,10 @@ export function ProductMediaUpload({
       ...next.map((job) => ({ id: job.id, batch: job.batch })),
     );
     setJobs((current) => [...current, ...next]);
+  }
+  function select(files: FileList | null) {
+    if (!files) return;
+    addFiles(Array.from(files));
   }
   async function uploadOne(job: Job) {
     const abort = new AbortController();
@@ -190,27 +196,43 @@ export function ProductMediaUpload({
   return (
     <section
       className="upload-box product-batch-upload"
-      aria-label="Multiple product photos and videos"
+      aria-label="Product photos and videos"
     >
-      <label>
-        Add photos and videos
-        <input
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-          disabled={running || remaining === 0}
-          onChange={(e) => {
-            select(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </label>
       <p className="small">
-        Select multiple files together, or add another selection. Files upload
+        Add photos or videos from your device, or use your camera. Files upload
         one at a time in selection order. Reorder the gallery below before
         saving. {remaining} more media item{remaining === 1 ? "" : "s"} can be
         selected.
       </p>
+      <div className="media-source-actions">
+        <label className={"btn outline media-source-action" + (running || remaining === 0 ? " disabled" : "")}>
+          <ImagePlus size={16} /> Upload from Gallery / Device
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+            disabled={running || remaining === 0}
+            onChange={(e) => {
+              select(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          className="btn outline media-source-action"
+          disabled={running || remaining === 0}
+          onClick={() => setCameraOpen((v) => !v)}
+        >
+          <Camera size={16} /> {cameraOpen ? "Close camera" : "Take Photo / Record Video"}
+        </button>
+      </div>
+      {cameraOpen && (
+        <CameraCapture
+          onCapture={(file) => addFiles([file])}
+          onClose={() => setCameraOpen(false)}
+        />
+      )}
       <div className="button-row">
         <button
           type="button"
