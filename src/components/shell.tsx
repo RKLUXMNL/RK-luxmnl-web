@@ -36,6 +36,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <div className="announcement" aria-label="Holiday season message">
+        <span>A little holiday brilliance, made to be treasured</span>
+        <b>Holiday Season</b>
+      </div>
       <header className="header">
         <Link href="/" className="brand" aria-label="RK Luxmnl home">
           {settings.logo ? (

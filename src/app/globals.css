@@ -618,7 +618,7 @@ small,
   color: #7f6541;
 }
 .live-card-tag {
-  background: #963b31;
+  background: var(--holiday-red);
   color: white;
 }
 .sale-card-tag {
@@ -883,8 +883,10 @@ footer {
 .page-banner {
   text-align: center;
   padding: 70px 20px;
-  background: radial-gradient(ellipse at 50% 60%, #fff9ef, #f1e1cd);
-  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 50% 60%, #fbf6ee, #eee1cd),
+    radial-gradient(circle at 80% 20%, #7a1f2b0f, transparent 30%);
+  border-bottom: 1px solid #ddd1bc;
 }
 .page-banner h1 {
   font-size: clamp(44px, 4.5vw, 65px);
@@ -952,7 +954,7 @@ footer {
 }
 .catalog-categories button:hover,
 .catalog-categories button.selected {
-  color: var(--deep-gold);
+  color: var(--holiday-red);
 }
 .catalog-categories button.selected {
   font-weight: 500;
@@ -1239,8 +1241,8 @@ video {
 .form-panel {
   padding: 35px;
   background: #fffdf9;
-  border: 1px solid var(--border);
-  box-shadow: 0 15px 45px #a8752606;
+  border: 1px solid #ddd1bc;
+  box-shadow: 0 15px 45px #7a1f2b08;
 }
 .form-panel h2 {
   font-size: 36px;
@@ -1311,7 +1313,7 @@ textarea {
 }
 .calendar {
   padding: 17px;
-  border: 1px solid var(--border);
+  border: 1px solid #ddd1bc;
   background: #fffaf4;
 }
 .calendar-head {
@@ -3320,9 +3322,9 @@ legend {
   margin-bottom: 20px;
 }
 .live-badge {
-  background: #963b31;
+  background: var(--holiday-red);
   color: white;
-  border-color: #963b31;
+  border-color: var(--holiday-red);
 }
 .live-products-heading {
   margin-top: 35px;
