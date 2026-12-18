@@ -152,30 +152,48 @@ small,
 }
 .announcement {
   height: 35px;
-  background: linear-gradient(90deg, #f1e7d7 0%, #f8f3ea 45%, #efe4d4 100%);
+  background:
+    linear-gradient(90deg, #6f1d28 0%, #7a1f2b 18%, #2f4a3a 50%, #7a1f2b 82%, #6f1d28 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 35px;
   font-size: 8px;
   letter-spacing: 1.8px;
-  border-bottom: 1px solid #dccfb8;
+  border-bottom: 1px solid #c9a86a;
   position: relative;
-  color: #4e4339;
+  color: #f8efe2;
+  overflow: hidden;
 }
+.announcement::before,
+.announcement::after {
+  content: "❄  ✦  ❄  ✦  ❄  ✦  ❄  ✦  ❄";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9px;
+  letter-spacing: 6px;
+  color: #f3dfb8cc;
+  pointer-events: none;
+}
+.announcement::before { left: 3%; }
+.announcement::after { right: 14%; }
 .announcement span {
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  position: relative;
+  z-index: 1;
 }
 .announcement b {
   position: absolute;
   right: 4%;
   font-size: 8px;
   font-weight: 500;
-  border: 1px solid #b58a63;
+  border: 1px solid #e6cf9a;
   padding: 1px 7px;
   letter-spacing: 1px;
-  color: var(--holiday-red);
-  background: #fffaf4;
+  color: #f8efe2;
+  background: #ffffff14;
+  z-index: 1;
 }
 .header {
   position: sticky;
@@ -312,6 +330,31 @@ small,
     radial-gradient(ellipse at 30% 45%, #fbf6ee, #eee2cf);
   overflow: hidden;
 }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(circle, #fffaf0d8 1px, transparent 1.8px),
+    radial-gradient(circle, #fffaf0a8 1px, transparent 1.8px),
+    radial-gradient(circle at 20% 15%, #d8b56a55 0 2px, transparent 2px),
+    radial-gradient(circle at 80% 22%, #d8b56a44 0 2px, transparent 2px);
+  background-size: 120px 120px, 180px 180px, 420px 420px, 520px 520px;
+  background-position: 0 0, 40px 30px, 0 0, 60px 20px;
+  opacity: .55;
+}
+.hero::after {
+  content: "✦";
+  position: absolute;
+  top: 28px;
+  right: 6%;
+  font-size: 18px;
+  color: #c89a4a88;
+  z-index: 1;
+  pointer-events: none;
+}
 .hero-copy {
   padding: 75px 20px 85px max(6vw, 30px);
   width: 56%;
@@ -417,12 +460,21 @@ small,
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 25px 6%;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #d8c7ae;
   background:
     linear-gradient(#fbf7f1eb, #fbf7f1eb),
     radial-gradient(circle at 15% 50%, #7a1f2b0a, transparent 25%),
     radial-gradient(circle at 85% 40%, #2f4a3a0d, transparent 25%),
     url("/images/backgrounds/champagne-silk.webp") center/cover;
+  position: relative;
+}
+.trust-strip::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2f4a3a, #c89a4a, #7a1f2b, #c89a4a, #2f4a3a);
+  opacity: .55;
 }
 .trust-strip > div {
   display: flex;
@@ -448,6 +500,15 @@ small,
   text-align: center;
   margin: 0 auto 35px;
   max-width: 700px;
+  position: relative;
+}
+.section-heading::after {
+  content: "❄  ✦  ❄";
+  display: block;
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 8px;
+  color: #b07a6a99;
 }
 .section-heading .eyebrow {
   margin-bottom: 12px;
@@ -523,13 +584,24 @@ small,
 }
 .featured {
   background:
+    radial-gradient(circle at 12% 20%, #7a1f2b12, transparent 20%),
+    radial-gradient(circle at 88% 25%, #2f4a3a14, transparent 22%),
     linear-gradient(#fbf7f1eb, #fbf7f1eb),
-    radial-gradient(circle at 15% 50%, #7a1f2b0a, transparent 25%),
-    radial-gradient(circle at 85% 40%, #2f4a3a0d, transparent 25%),
     url("/images/backgrounds/champagne-silk.webp") center/cover;
   max-width: none;
-  border-top: 1px solid #dccfb8;
-  border-bottom: 1px solid #dccfb8;
+  border-top: 1px solid #d8c7ae;
+  border-bottom: 1px solid #d8c7ae;
+  position: relative;
+  overflow: hidden;
+}
+.featured::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #d9bf8a55 1px, transparent 1.6px);
+  background-size: 90px 90px;
+  opacity: .35;
 }
 .demo-note {
   font-size: 9px;
@@ -561,10 +633,21 @@ small,
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 5px 18px #a8752608;
+  position: relative;
 }
 .product-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 14px 30px #5f39100b;
+}
+.product-card::after {
+  content: "✦";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 10px;
+  color: #c89a4a99;
+  pointer-events: none;
+  z-index: 2;
 }
 .product-photo {
   position: relative;
@@ -851,9 +934,26 @@ small,
 }
 footer {
   padding: 5px 6% 0;
-  background: linear-gradient(180deg, #2a3a31, #1f2d27);
+  background:
+    radial-gradient(circle at 10% 0%, #c89a4a18, transparent 22%),
+    radial-gradient(circle at 90% 10%, #7a1f2b22, transparent 24%),
+    linear-gradient(180deg, #2a3a31, #1f2d27);
   color: #eadfce;
-  border-top: 3px solid #7a1f2b40;
+  border-top: 3px solid #7a1f2b66;
+  position: relative;
+  overflow: hidden;
+}
+footer::before {
+  content: "✦  ❄  ✦  ❄  ✦  ❄  ✦  ❄  ✦  ❄  ✦";
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 10px;
+  color: #eadfce2e;
+  pointer-events: none;
 }
 @media (min-width: 801px) {
   footer {
@@ -914,6 +1014,31 @@ footer {
     radial-gradient(ellipse at 50% 60%, #fbf6ee, #eee1cd),
     radial-gradient(circle at 80% 20%, #7a1f2b0f, transparent 30%);
   border-bottom: 1px solid #ddd1bc;
+  position: relative;
+  overflow: hidden;
+}
+.page-banner::before {
+  content: "❄      ✦      ❄      ✦      ❄";
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 10px;
+  color: #b98a6a55;
+  pointer-events: none;
+}
+.page-banner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(420px, 70%);
+  height: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #c89a4a, #7a1f2b, #2f4a3a, #c89a4a, transparent);
+  opacity: .65;
 }
 .page-banner h1 {
   font-size: clamp(44px, 4.5vw, 65px);
@@ -1078,9 +1203,25 @@ footer {
   gap: 34px 36px; max-width: 1120px; margin: 0 auto;
 }
 .live-date-card {
-  background: rgba(255,252,247,.94); border: 1px solid #ece1d2; border-radius: 6px;
+  background: rgba(255,252,247,.94); border: 1px solid #e3d2bf; border-radius: 6px;
   box-shadow: 0 10px 28px #3b24180a; padding: 28px 24px 24px; text-align: center;
   min-height: 250px; display: flex; flex-direction: column; align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.live-date-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #7a1f2b, #c89a4a, #2f4a3a, #c89a4a, #7a1f2b);
+}
+.live-date-card::after {
+  content: "✦";
+  position: absolute;
+  top: 14px; right: 14px;
+  color: #c89a4a99;
+  font-size: 12px;
 }
 .live-date-month { margin: 0; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #6f6258; }
 .live-date-day {
