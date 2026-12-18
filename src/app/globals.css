@@ -2,16 +2,20 @@
 @import "./media.css";
 /* Existing luxury storefront styles are retained; production controls follow below. */
 :root {
-  --ivory: #fff9f2;
-  --champagne: #f8ebdd;
-  --gold: #e8c68b;
-  --metallic: #c9973b;
-  --deep-gold: #a87526;
-  --blush: #f3dfd0;
-  --chocolate: #3b2418;
-  --body: #58483c;
-  --border: #e7d4ba;
+  --ivory: #fbf8f2;
+  --champagne: #f3eadf;
+  --gold: #e7c989;
+  --metallic: #c79a42;
+  --deep-gold: #a87424;
+  --blush: #efe2d7;
+  --chocolate: #24372c;
+  --body: #564d45;
+  --border: #ddd2bf;
   --white: #fff;
+  --holiday-red: #7a1f2b;
+  --holiday-red-dark: #5c1621;
+  --holiday-green: #2f4a3a;
+  --holiday-pine: #1f3a2f;
 }
 @theme inline {
   --color-background: var(--ivory);
@@ -27,7 +31,10 @@ html {
 }
 body {
   margin: 0;
-  background: var(--ivory);
+  background:
+    radial-gradient(circle at 12% 0%, #7a1f2b0d, transparent 28%),
+    radial-gradient(circle at 88% 10%, #2f4a3a10, transparent 30%),
+    linear-gradient(180deg, #fcf8f2 0%, #f7f1e8 100%);
   color: var(--body);
   font-family: var(--font-body), sans-serif;
   font-variant-numeric: tabular-nums;
@@ -70,12 +77,16 @@ h4 {
   text-transform: uppercase;
 }
 em {
-  color: var(--deep-gold);
+  color: #8d6730;
   font-weight: 400;
 }
 a {
   text-decoration: none;
   color: inherit;
+}
+::selection {
+  background: #e8d9bf;
+  color: #2a352d;
 }
 button,
 input,
@@ -110,7 +121,7 @@ button {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--deep-gold);
+  outline: 2px solid var(--holiday-red);
   outline-offset: 5px;
 }
 img {
@@ -135,21 +146,22 @@ small,
   font-size: 10px;
   letter-spacing: 2.5px;
   font-weight: 500;
-  color: var(--deep-gold);
+  color: var(--holiday-red);
   display: inline-block;
   margin-bottom: 18px;
 }
 .announcement {
   height: 35px;
-  background: var(--champagne);
+  background: linear-gradient(90deg, #f1e7d7 0%, #f8f3ea 45%, #efe4d4 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 35px;
   font-size: 8px;
   letter-spacing: 1.8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #dccfb8;
   position: relative;
+  color: #4e4339;
 }
 .announcement span {
   letter-spacing: 0.5px;
@@ -159,22 +171,25 @@ small,
   right: 4%;
   font-size: 8px;
   font-weight: 500;
-  border: 1px solid #cfae74;
+  border: 1px solid #b58a63;
   padding: 1px 7px;
   letter-spacing: 1px;
+  color: var(--holiday-red);
+  background: #fffaf4;
 }
 .header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: #fff9f2f5;
+  background: #fbf7f1f5;
   backdrop-filter: blur(14px);
   height: 94px;
   padding: 0 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #ddd1bc;
+  box-shadow: 0 1px 0 #7a1f2b10;
 }
 .brand {
   display: flex;
@@ -182,12 +197,12 @@ small,
   gap: 12px;
   font-family: var(--font-heading), serif;
   font-size: 28px;
-  color: var(--chocolate);
+  color: #2a3d31;
   letter-spacing: 3px;
   line-height: 1;
 }
 .brand svg {
-  color: var(--deep-gold);
+  color: #a87424;
 }
 .brand small {
   display: block;
@@ -214,7 +229,7 @@ small,
   left: 0;
   width: 0;
   height: 1px;
-  background: var(--metallic);
+  background: linear-gradient(90deg, #a87424, #7a1f2b);
   transition: width 0.3s;
 }
 .nav a:hover:after,
@@ -233,7 +248,7 @@ small,
   position: absolute;
   right: -9px;
   top: -8px;
-  color: var(--deep-gold);
+  color: var(--holiday-red);
   font-size: 9px;
 }
 .mobile-toggle {
@@ -249,26 +264,27 @@ small,
   font-size: 10px;
   letter-spacing: 0.6px;
   font-weight: 500;
-  background: linear-gradient(120deg, #e9c68c, #f7dfb6 45%, #d6a558);
-  border: 1px solid #c9a160;
+  background: linear-gradient(120deg, #e6c98f, #f5e2b8 45%, #d3aa61);
+  border: 1px solid #c39a5c;
   border-radius: 7px;
   box-shadow:
     inset 0 0 0 2px #fff9f25c,
-    0 3px 10px #a8752612;
-  color: var(--chocolate);
+    0 3px 10px #7a1f2b10;
+  color: #2f3b31;
   line-height: 1.5;
 }
 .btn:hover {
-  box-shadow: 0 7px 22px #a8752620;
+  box-shadow: 0 7px 22px #7a1f2b18;
   transform: translateY(-2px);
-  background: linear-gradient(120deg, #cba05c, #efd7aa);
+  background: linear-gradient(120deg, #d6b06a, #efd9ad);
 }
 .btn.outline {
-  background: transparent;
-  border: 1px solid #b99a6d;
+  background: #fffaf500;
+  border: 1px solid #9a7a57;
 }
 .btn.outline:hover {
-  background: #e8c68b25;
+  background: #7a1f2b08;
+  border-color: #7a5a46;
 }
 .full {
   width: 100%;
@@ -825,8 +841,9 @@ small,
 }
 footer {
   padding: 5px 6% 0;
-  background: #f7ecde;
-  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, #2a3a31, #1f2d27);
+  color: #eadfce;
+  border-top: 3px solid #7a1f2b40;
 }
 @media (min-width: 801px) {
   footer {
